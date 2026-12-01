@@ -31,13 +31,24 @@ from src.config import BASE_DATOS_ESPERADA, ids_empresa, rol_de_empresa  # noqa:
 from src.database import ErrorConexion  # noqa: E402
 from src.demo_aislamiento import PREGUNTA  # noqa: E402
 from src.ingest import EMPRESAS_ESPERADAS  # noqa: E402
+from src.documentos import metadatos_de_fragmentos as metadatos_reales  # noqa: E402
 from src.rag import SIN_INFORMACION, FuenteCitada, RespuestaRag  # noqa: E402
 from src.retrieval import ResultadoBusqueda  # noqa: E402
+from src.retrieval import buscar as buscar_real  # noqa: E402
 
 EMPRESAS = tuple(ids_empresa())
 SECRETO = "POSTGRES_PASSWORD=no-mostrar ya29.falso Bearer secreto-http"
 MARCADOR_AJENO = "SECRETO-AJENO-NO-MOSTRAR"
 PREGUNTA_CONSULTA = "¿Cuántos días de vacaciones tengo?"
+_METADATOS_NULOS = {
+    "version": None,
+    "categoria": None,
+    "seccion": None,
+    "formato": None,
+    "numero_paginas": None,
+    "pagina_inicio": None,
+    "pagina_fin": None,
+}
 AVISO_DEMO = (
     "El selector de empresa es una función de demostración local. "
     "No autentica al usuario ni sustituye a una identidad de servidor."
@@ -154,6 +165,13 @@ def sin_servicios_externos(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setattr("src.embeddings.generate_embedding", prohibir_embeddings)
     monkeypatch.setattr("src.embeddings.generate_embeddings", prohibir_embeddings)
     monkeypatch.setattr("src.rag.responder", responder_no_previsto)
+    monkeypatch.setattr("src.retrieval.buscar", responder_no_previsto)
+    monkeypatch.setattr("src.api.metadatos_de_fragmentos", lambda *_args, **_kwargs: {})
+
+    def prohibir_gemini(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("Gemini no debía ser invocado.")
+
+    monkeypatch.setattr("src.rag.genai.Client", prohibir_gemini)
     return estado
 
 
@@ -287,8 +305,8 @@ def test_consulta_valida_solo_serializa_la_empresa_solicitada(
     """Una consulta válida no mezcla fragmentos ni fuentes de otra empresa."""
     llamadas: list[tuple[int, str]] = []
 
-    def responder(empresa: int, pregunta: str) -> RespuestaRag:
-        llamadas.append((empresa, pregunta))
+    def responder(empresa: int, pregunta: str, top_k: int = 3) -> RespuestaRag:
+        llamadas.append((empresa, pregunta, top_k))
         return _respuesta_propia(empresa, pregunta)
 
     monkeypatch.setattr("src.rag.responder", responder)
@@ -299,7 +317,7 @@ def test_consulta_valida_solo_serializa_la_empresa_solicitada(
     cuerpo = respuesta.json()
 
     assert respuesta.status_code == 200
-    assert llamadas == [(empresa_id, PREGUNTA_CONSULTA)]
+    assert llamadas == [(empresa_id, PREGUNTA_CONSULTA, 3)]
     assert cuerpo["empresa_id"] == empresa_id
     assert cuerpo["nombre_empresa"] == EMPRESAS_ESPERADAS[empresa_id]
     assert cuerpo["pregunta"] == PREGUNTA_CONSULTA
@@ -317,6 +335,7 @@ def test_consulta_valida_solo_serializa_la_empresa_solicitada(
             "numero": 1,
             "similitud": 0.812346,
             "texto": "Texto propio de la empresa.",
+            **_METADATOS_NULOS,
         }
     ]
     assert cuerpo["fuentes"] == [
@@ -325,8 +344,12 @@ def test_consulta_valida_solo_serializa_la_empresa_solicitada(
             "documento_id": f"doc-{empresa_id}",
             "titulo": "Documento propio",
             "numero": 1,
+            **_METADATOS_NULOS,
         }
     ]
+    assert cuerpo["top_k"] == 3
+    assert [etapa["ejecutada"] for etapa in cuerpo["pipeline"]["etapas"]] == [False] * 6
+    assert all(etapa["duracion_s"] is None for etapa in cuerpo["pipeline"]["etapas"])
     assert all(fragmento["empresa_id"] == empresa_id for fragmento in cuerpo["fragmentos"])
     assert all(fuente["empresa_id"] == empresa_id for fuente in cuerpo["fuentes"])
     assert sin_servicios_externos["admin"] == 0
@@ -341,7 +364,7 @@ def test_consulta_envia_la_pregunta_recortada(
     """Los espacios extremos no llegan al RAG ni se conservan en la respuesta."""
     llamadas: list[str] = []
 
-    def responder(empresa_id: int, pregunta: str) -> RespuestaRag:
+    def responder(empresa_id: int, pregunta: str, top_k: int = 3) -> RespuestaRag:
         llamadas.append(pregunta)
         return _respuesta_propia(empresa_id, pregunta)
 
@@ -364,7 +387,7 @@ def test_consulta_acepta_el_limite_de_240_caracteres(
     pregunta = "a" * 240
     monkeypatch.setattr(
         "src.rag.responder",
-        lambda empresa_id, recibida: _respuesta_propia(empresa_id, recibida),
+        lambda empresa_id, recibida, top_k=3: _respuesta_propia(empresa_id, recibida),
     )
     respuesta = cliente.post("/api/consulta", json={"empresa_id": 3, "pregunta": pregunta})
 
@@ -446,7 +469,7 @@ def test_consulta_oculta_excepciones(
 ) -> None:
     """El detalle público no reexpone el mensaje interno."""
 
-    def responder(_empresa_id: int, _pregunta: str) -> RespuestaRag:
+    def responder(_empresa_id: int, _pregunta: str, top_k: int = 3) -> RespuestaRag:
         raise error
 
     monkeypatch.setattr("src.rag.responder", responder)
@@ -469,7 +492,7 @@ def test_consulta_bloquea_contenido_de_otra_empresa(
 ) -> None:
     """Si aparece un elemento ajeno, no se serializa ningún contenido."""
 
-    def responder(empresa_id: int, pregunta: str) -> RespuestaRag:
+    def responder(empresa_id: int, pregunta: str, top_k: int = 3) -> RespuestaRag:
         fragmentos = [_fragmento(empresa_id)]
         fuentes = [_fuente(empresa_id)]
         if ajeno == "fragmento":
@@ -625,7 +648,16 @@ def test_openapi_describe_los_cuatro_endpoints(cliente: TestClient) -> None:
     """El contrato publicado coincide con las rutas implementadas."""
     cuerpo = cliente.get("/openapi.json").json()
 
-    assert set(cuerpo["paths"]) >= {"/api/health", "/api/empresas", "/api/consulta", "/api/aislamiento"}
+    assert set(cuerpo["paths"]) >= {
+        "/api/health",
+        "/api/empresas",
+        "/api/consulta",
+        "/api/aislamiento",
+        "/api/documentos",
+        "/api/documentos/{documento_id}",
+        "/api/estadisticas",
+        "/api/recuperacion",
+    }
     assert "get" in cuerpo["paths"]["/api/health"]
     assert "get" in cuerpo["paths"]["/api/empresas"]
     assert "post" in cuerpo["paths"]["/api/consulta"]
@@ -692,6 +724,401 @@ def test_ruta_api_inexistente_no_devuelve_el_frontend(
     assert "Traceback" not in respuesta.text
     assert sin_servicios_externos["rag"] == []
     _assert_sin_secretos(respuesta.text)
+
+
+@pytest.mark.parametrize("top_k", [3, 4, 5])
+def test_consulta_propaga_top_k_permitido(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    top_k: int,
+) -> None:
+    """El valor predeterminado y los límites 4 y 5 llegan intactos a responder()."""
+    recibidos: list[int] = []
+
+    def responder(empresa_id: int, pregunta: str, top_k: int = 3) -> RespuestaRag:
+        recibidos.append(top_k)
+        return _respuesta_propia(empresa_id, pregunta)
+
+    monkeypatch.setattr("src.rag.responder", responder)
+    cuerpo = {"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA}
+    if top_k != 3:
+        cuerpo["top_k"] = top_k
+    respuesta = cliente.post("/api/consulta", json=cuerpo)
+
+    assert respuesta.status_code == 200
+    assert recibidos == [top_k]
+    assert respuesta.json()["top_k"] == top_k
+
+
+@pytest.mark.parametrize(
+    "top_k",
+    [pytest.param(2, id="dos"), pytest.param(6, id="seis"), pytest.param(True, id="bool"), pytest.param(3.0, id="float"), pytest.param("5", id="texto"), pytest.param(None, id="nulo")],
+)
+@pytest.mark.parametrize("ruta", ["/api/consulta", "/api/recuperacion"])
+def test_top_k_invalido_no_llega_a_busqueda_ni_generacion(
+    cliente: TestClient,
+    sin_servicios_externos: dict[str, Any],
+    top_k: object,
+    ruta: str,
+) -> None:
+    """Booleanos, cadenas, flotantes, nulos y valores fuera de 3-5 se rechazan."""
+    respuesta = cliente.post(
+        ruta,
+        json={"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA, "top_k": top_k},
+    )
+
+    assert respuesta.status_code == 422
+    assert respuesta.json()["detalle"] == "Los datos de entrada no son válidos."
+    assert sin_servicios_externos["rag"] == []
+    assert sin_servicios_externos["embeddings"] == 0
+
+
+def test_consulta_serializa_metadatos_reales_y_nulos_legitimos(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    sin_servicios_externos: dict[str, Any],
+) -> None:
+    """Los metadatos salen de la conexión de empresa; una página ausente sigue nula."""
+    from tests.soporte_catalogo import instalar
+
+    instalar(monkeypatch)
+    monkeypatch.setattr("src.api.metadatos_de_fragmentos", metadatos_reales)
+
+    def responder(empresa_id: int, pregunta: str, top_k: int = 3) -> RespuestaRag:
+        return _respuesta_propia(
+            empresa_id,
+            pregunta,
+            (
+                _fragmento(1, "ha-vacaciones", "Texto original uno."),
+                ResultadoBusqueda(1, "ha-vacaciones", "Vacaciones", 2, "Texto original dos.", 0.4),
+            ),
+            (
+                _fuente(1, "ha-vacaciones", numero=1),
+                _fuente(1, "ha-vacaciones", numero=2),
+            ),
+        )
+
+    monkeypatch.setattr("src.rag.responder", responder)
+    respuesta = cliente.post("/api/consulta", json={"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA})
+    fragmentos = respuesta.json()["fragmentos"]
+
+    assert respuesta.status_code == 200
+    assert fragmentos[0]["version"] == "2024.1"
+    assert fragmentos[0]["categoria"] == "rrhh"
+    assert fragmentos[0]["seccion"] == "Derechos"
+    assert fragmentos[0]["formato"] == "pdf"
+    assert fragmentos[0]["numero_paginas"] == 4
+    assert fragmentos[0]["pagina_inicio"] == 1
+    assert fragmentos[0]["pagina_fin"] == 2
+    assert fragmentos[1]["seccion"] is None
+    assert fragmentos[1]["pagina_inicio"] is None
+    assert fragmentos[1]["pagina_fin"] is None
+    assert "texto_embedding" not in respuesta.text
+    assert "tokens_embedding" not in respuesta.text
+    assert sin_servicios_externos["admin"] == 0
+
+
+def test_consulta_expone_duraciones_medidas_y_etapas_omitidas(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Una etapa no ejecutada no recibe una duración inventada."""
+    from src.instrumentacion import ETAPAS, Etapa, Pipeline
+
+    pipeline = Pipeline(
+        etapas=tuple(
+            Etapa(nombre, nombre == "validacion_contrato", 0.0123456 if nombre == "validacion_contrato" else None)
+            for nombre in ETAPAS
+        ),
+        duracion_etapas_s=0.0123456,
+        duracion_total_s=0.05,
+    )
+
+    def responder(empresa_id: int, pregunta: str, top_k: int = 3) -> RespuestaRag:
+        respuesta = _respuesta_propia(empresa_id, pregunta)
+        return RespuestaRag(
+            empresa_id=respuesta.empresa_id,
+            nombre_empresa=respuesta.nombre_empresa,
+            pregunta=respuesta.pregunta,
+            respuesta=respuesta.respuesta,
+            fragmentos=respuesta.fragmentos,
+            fuentes=respuesta.fuentes,
+            duracion_s=respuesta.duracion_s,
+            pipeline=pipeline,
+        )
+
+    monkeypatch.setattr("src.rag.responder", responder)
+    cuerpo = cliente.post("/api/consulta", json={"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA}).json()
+    etapas = cuerpo["pipeline"]["etapas"]
+
+    assert [etapa["nombre"] for etapa in etapas] == list(ETAPAS)
+    assert etapas[0] == {"nombre": "validacion_contrato", "ejecutada": True, "duracion_s": 0.012346}
+    assert all(etapa["ejecutada"] is False and etapa["duracion_s"] is None for etapa in etapas[1:])
+    assert cuerpo["pipeline"]["duracion_etapas_s"] == 0.012346
+    assert cuerpo["pipeline"]["duracion_total_s"] == 0.05
+
+
+@pytest.mark.parametrize("empresa_id", EMPRESAS)
+def test_listado_documental_esta_limitado_a_la_empresa(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    sin_servicios_externos: dict[str, Any],
+    empresa_id: int,
+) -> None:
+    """Cada empresa ve solo su catálogo sintético, incluidas las páginas nulas."""
+    from tests.soporte_catalogo import instalar
+
+    estado = instalar(monkeypatch)
+    respuesta = cliente.get("/api/documentos", params={"empresa_id": str(empresa_id)})
+    cuerpo = respuesta.json()
+
+    assert respuesta.status_code == 200
+    assert cuerpo["empresa_id"] == empresa_id
+    assert cuerpo["aviso"] == AVISO_DEMO
+    assert estado.conexiones == [empresa_id]
+    assert all(documento["empresa_id"] == empresa_id for documento in cuerpo["documentos"])
+    if empresa_id == 1:
+        assert cuerpo["documentos"] == [
+            {
+                "empresa_id": 1,
+                "documento_id": "ha-vacaciones",
+                "titulo": "Vacaciones",
+                "version": "2024.1",
+                "categoria": "rrhh",
+                "formato": "pdf",
+                "origen": "manual",
+                "numero_paginas": 4,
+                "fragmentos": 2,
+            }
+        ]
+    elif empresa_id == 2:
+        assert cuerpo["documentos"][0]["documento_id"] == "cs-guarderia"
+        assert cuerpo["documentos"][0]["numero_paginas"] is None
+    else:
+        assert cuerpo["documentos"] == []
+    assert sin_servicios_externos["admin"] == 0
+    assert "sha256" not in respuesta.text
+    _assert_sin_secretos(respuesta.text)
+
+
+def test_detalle_documental_ordena_fragmentos_sin_vectores(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """El detalle incluye texto contextual y conserva nulos de sección y página."""
+    from tests.soporte_catalogo import CHUNK_ID, instalar
+
+    instalar(monkeypatch)
+    respuesta = cliente.get("/api/documentos/ha-vacaciones", params={"empresa_id": "1"})
+    cuerpo = respuesta.json()
+
+    assert respuesta.status_code == 200
+    assert cuerpo["documento_id"] == "ha-vacaciones"
+    assert [fragmento["numero"] for fragmento in cuerpo["fragmentos"]] == [1, 2]
+    assert cuerpo["fragmentos"][0]["chunk_id"] == CHUNK_ID
+    assert cuerpo["fragmentos"][0]["texto_embedding"] == "Contexto uno."
+    assert cuerpo["fragmentos"][0]["tokens_solapamiento"] == 0
+    assert cuerpo["fragmentos"][1]["seccion"] is None
+    assert cuerpo["fragmentos"][1]["pagina_inicio"] is None
+    assert cuerpo["fragmentos"][1]["pagina_fin"] is None
+    assert "vector" not in respuesta.text
+    assert "[0." not in respuesta.text
+
+
+@pytest.mark.parametrize(
+    ("ruta", "conecta"),
+    [
+        ("/api/documentos/doc-inexistente", True),
+        ("/api/documentos/cs-guarderia", True),
+        ("/api/documentos/HA-VACACIONES", False),
+        ("/api/documentos/ha_vacaciones", False),
+    ],
+)
+def test_documento_ausente_o_ajeno_es_indistinguible(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    ruta: str,
+    conecta: bool,
+) -> None:
+    """No se revela si el documento existe en otra empresa o ni siquiera es un identificador."""
+    from tests.soporte_catalogo import instalar
+
+    estado = instalar(monkeypatch)
+    respuesta = cliente.get(ruta, params={"empresa_id": "1"})
+
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detalle": "Documento no encontrado."}
+    assert "Vacaciones" not in respuesta.text
+    assert "Guarderia" not in respuesta.text
+    assert estado.conexiones == ([1] if conecta else [])
+
+
+@pytest.mark.parametrize("empresa_id", ["", "4", "01", "1.5", "true"])
+def test_catalogo_rechaza_empresa_invalida_sin_conectar(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    empresa_id: str,
+) -> None:
+    from tests.soporte_catalogo import instalar
+
+    estado = instalar(monkeypatch)
+    respuesta = cliente.get("/api/documentos", params={"empresa_id": empresa_id})
+
+    assert respuesta.status_code == 422
+    assert estado.conexiones == []
+
+
+def test_estadisticas_no_mezclan_empresas_ni_hardcodean_el_contrato(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    sin_servicios_externos: dict[str, Any],
+) -> None:
+    """Las cifras y el contrato salen de la lectura de la empresa, no de constantes de la API."""
+    from tests.soporte_catalogo import MODELO_PERSISTIDO, instalar
+
+    instalar(monkeypatch)
+    hornos = cliente.get("/api/estadisticas", params={"empresa_id": "1"}).json()
+    clinica = cliente.get("/api/estadisticas", params={"empresa_id": "2"}).json()
+    ruta = cliente.get("/api/estadisticas", params={"empresa_id": "3"}).json()
+
+    assert hornos["documentos"] == 1
+    assert hornos["fragmentos"] == 2
+    assert hornos["por_formato"] == [{"clave": "pdf", "documentos": 1}]
+    assert hornos["por_categoria"] == [{"clave": "rrhh", "documentos": 1}]
+    assert hornos["tokens_texto"] == {"minimo": 8, "maximo": 10, "media": 9.0}
+    assert hornos["dimensiones_embedding"] == 384
+    assert hornos["contrato_vectorial"]["modelo"] == MODELO_PERSISTIDO
+    assert hornos["contrato_vectorial"]["revision"] == "rev-prueba"
+    assert hornos["contrato_vectorial"]["normalizacion"] == "l2"
+    assert clinica["fragmentos"] == 1
+    assert clinica["por_formato"] == [{"clave": "md", "documentos": 1}]
+    assert ruta["documentos"] == 0
+    assert ruta["tokens_texto"] == {"minimo": None, "maximo": None, "media": None}
+    assert hornos != clinica
+    assert sin_servicios_externos["admin"] == 0
+
+
+def test_recuperacion_no_llama_a_gemini_y_conserva_el_ranking(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    sin_servicios_externos: dict[str, Any],
+) -> None:
+    """La recuperación usa el buscador real simulado y omite las etapas de generación."""
+    from tests.soporte_busqueda import instalar as instalar_busqueda
+    from tests.soporte_catalogo import instalar as instalar_catalogo
+
+    instalar_busqueda(monkeypatch)
+    instalar_catalogo(monkeypatch)
+    monkeypatch.setattr("src.retrieval.buscar", buscar_real)
+    monkeypatch.setattr("src.api.metadatos_de_fragmentos", metadatos_reales)
+    respuesta = cliente.post(
+        "/api/recuperacion",
+        json={"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA, "top_k": 3},
+    )
+    cuerpo = respuesta.json()
+
+    assert respuesta.status_code == 200
+    assert cuerpo["top_k"] == 3
+    assert [fragmento["posicion"] for fragmento in cuerpo["fragmentos"]] == [1, 2, 3]
+    assert cuerpo["fragmentos"][0]["documento_id"] == "ha-vacaciones"
+    assert cuerpo["fragmentos"][0]["version"] == "2024.1"
+    assert cuerpo["fragmentos"][1]["version"] is None
+    assert [etapa["ejecutada"] for etapa in cuerpo["pipeline"]["etapas"]] == [
+        True,
+        True,
+        True,
+        False,
+        False,
+        False,
+    ]
+    assert all(etapa["duracion_s"] is None for etapa in cuerpo["pipeline"]["etapas"][3:])
+    assert cuerpo["duracion_s"] >= 0
+    assert sin_servicios_externos["admin"] == 0
+    assert sin_servicios_externos["embeddings"] == 0
+
+
+def test_recuperacion_rechaza_un_fragmento_ajeno_sin_serializarlo(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def buscar(*_args: object, **_kwargs: object) -> list[ResultadoBusqueda]:
+        return [ResultadoBusqueda(2, "cs-guarderia", "Ajeno", 1, MARCADOR_AJENO, 0.2)]
+
+    monkeypatch.setattr("src.retrieval.buscar", buscar)
+    respuesta = cliente.post("/api/recuperacion", json={"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA})
+
+    assert respuesta.status_code == 500
+    assert "otra empresa" in respuesta.json()["detalle"]
+    assert MARCADOR_AJENO not in respuesta.text
+    assert "fragmentos" not in respuesta.json()
+
+
+@pytest.mark.parametrize("ruta", ["/api/documentos", "/api/documentos/ha-vacaciones"])
+def test_lectura_ajena_no_devuelve_contenido(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    ruta: str,
+) -> None:
+    from tests.soporte_catalogo import instalar
+
+    estado = instalar(monkeypatch)
+    estado.fila_ajena = True
+    respuesta = cliente.get(ruta, params={"empresa_id": "1"})
+
+    assert respuesta.status_code == 500
+    assert respuesta.json()["detalle"] == "Se detectó un documento de otra empresa. No se devuelve contenido."
+    assert "Vacaciones" not in respuesta.text
+    assert "Texto original" not in respuesta.text
+
+
+def test_consulta_rechaza_metadatos_de_otra_empresa(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tests.soporte_catalogo import instalar
+
+    estado = instalar(monkeypatch)
+    estado.fila_ajena = True
+    monkeypatch.setattr("src.api.metadatos_de_fragmentos", metadatos_reales)
+    monkeypatch.setattr(
+        "src.rag.responder",
+        lambda empresa_id, pregunta, top_k=3: _respuesta_propia(
+            empresa_id,
+            pregunta,
+            (_fragmento(1, "ha-vacaciones"),),
+            (_fuente(1, "ha-vacaciones"),),
+        ),
+    )
+    respuesta = cliente.post("/api/consulta", json={"empresa_id": 1, "pregunta": PREGUNTA_CONSULTA})
+
+    assert respuesta.status_code == 500
+    assert "otra empresa" in respuesta.json()["detalle"]
+    assert "Texto propio" not in respuesta.text
+
+
+def test_error_documental_no_revela_la_excepcion_interna(
+    cliente: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tests.soporte_catalogo import instalar
+
+    estado = instalar(monkeypatch)
+    estado.error = ErrorConexion(SECRETO)
+    respuesta = cliente.get("/api/estadisticas", params={"empresa_id": "2"})
+
+    assert respuesta.status_code == 503
+    assert respuesta.json() == {"detalle": "No se pudo consultar la empresa solicitada."}
+    assert SECRETO not in respuesta.text
+    assert "Traceback" not in respuesta.text
+
+
+def test_las_consultas_documentales_no_seleccionan_embeddings() -> None:
+    from src.documentos import CONSULTA_FRAGMENTOS, CONSULTA_LISTADO, CONSULTA_METADATOS
+
+    for consulta in (CONSULTA_FRAGMENTOS, CONSULTA_LISTADO, CONSULTA_METADATOS):
+        visible = consulta.replace("tokens_embedding", "").replace("texto_embedding", "")
+        assert "embedding" not in visible
+        assert "%s" in consulta
 
 
 def _respuesta_propia(

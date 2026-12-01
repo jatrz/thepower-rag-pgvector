@@ -26,6 +26,7 @@ from google.genai import types
 from src.config import ConfiguracionError, cargar_entorno, rol_de_empresa
 from src.database import ErrorConexion
 from src.ingest import EMPRESAS_ESPERADAS
+from src.instrumentacion import Pipeline, RegistroEtapas
 from src.retrieval import (
     BUSQUEDAS_DEMOSTRACION,
     RecuperacionError,
@@ -124,27 +125,58 @@ class RespuestaRag:
     fragmentos: tuple[ResultadoBusqueda, ...]
     fuentes: tuple[FuenteCitada, ...]
     duracion_s: float
+    pipeline: Pipeline | None = None
 
 
-def responder(empresa_id: int, pregunta: str) -> RespuestaRag:
-    """Recupera tres fragmentos de la empresa y, si existen, consulta a Gemini.
+def responder(
+    empresa_id: int,
+    pregunta: str,
+    top_k: int = TOP_K,
+) -> RespuestaRag:
+    """Recupera fragmentos de la empresa y, si existen, consulta a Gemini.
+
+    ``top_k`` se propaga a la recuperación. El predeterminado es 3 para no
+    cambiar a los consumidores actuales. No hay un segundo límite: el contexto,
+    las instrucciones y las citas usan todos los fragmentos devueltos. La
+    validez de ``top_k`` es la del contrato de recuperación.
 
     La configuración de Vertex se valida antes de llamar al modelo. Si algún
     fragmento no pertenece a ``empresa_id``, se aborta sin llamarlo. Si no hay
     fragmentos, se devuelve la frase fija sin generación.
     """
     inicio = time.perf_counter()
+    registro = RegistroEtapas()
     if not isinstance(pregunta, str) or not pregunta.strip():
         raise RagError("La pregunta debe ser una cadena no vacía.")
     rol_de_empresa(empresa_id)
     configuracion = configuracion_vertex()
     pregunta_limpia = pregunta.strip()
-    fragmentos = _recuperar_empresa(empresa_id, pregunta_limpia)
+    fragmentos = _recuperar_empresa(empresa_id, pregunta_limpia, top_k, registro)
     if not fragmentos:
-        return _respuesta_sin_contexto(
-            empresa_id, pregunta_limpia, inicio, fragmentos
+        registro.omitir(
+            "preparacion_contexto",
+            "generacion_gemini",
+            "validacion_respuesta",
         )
-    respuesta, fuentes = _generar(configuracion, empresa_id, pregunta_limpia, fragmentos)
+        fin = time.perf_counter()
+        return _respuesta_sin_contexto(
+            empresa_id,
+            pregunta_limpia,
+            fin - inicio,
+            fragmentos,
+            registro.cerrar(fin - inicio),
+        )
+    inicio_contexto = time.perf_counter()
+    contenido = _contenido_usuario(empresa_id, pregunta_limpia, fragmentos)
+    registro.anotar("preparacion_contexto", inicio_contexto)
+    inicio_generacion = time.perf_counter()
+    respuesta_modelo = _llamar_gemini(configuracion, contenido)
+    registro.anotar("generacion_gemini", inicio_generacion)
+    inicio_validacion = time.perf_counter()
+    respuesta, fuentes = _interpretar_generacion(respuesta_modelo, fragmentos, empresa_id)
+    registro.anotar("validacion_respuesta", inicio_validacion)
+    fin = time.perf_counter()
+    duracion = fin - inicio
     return RespuestaRag(
         empresa_id=empresa_id,
         nombre_empresa=_nombre_empresa(empresa_id),
@@ -152,7 +184,8 @@ def responder(empresa_id: int, pregunta: str) -> RespuestaRag:
         respuesta=respuesta,
         fragmentos=fragmentos,
         fuentes=fuentes,
-        duracion_s=time.perf_counter() - inicio,
+        duracion_s=duracion,
+        pipeline=registro.cerrar(duracion),
     )
 
 
@@ -214,9 +247,11 @@ def main() -> None:
 def _recuperar_empresa(
     empresa_id: int,
     pregunta: str,
+    top_k: int,
+    registro: RegistroEtapas,
 ) -> tuple[ResultadoBusqueda, ...]:
     """Recupera y vuelve a comprobar el aislamiento antes de generar."""
-    fragmentos = tuple(buscar(empresa_id, pregunta, top_k=TOP_K))
+    fragmentos = tuple(buscar(empresa_id, pregunta, top_k=top_k, registro=registro))
     if any(fragmento.empresa_id != empresa_id for fragmento in fragmentos):
         raise RagError(
             "Un fragmento recuperado no pertenece a la empresa solicitante. "
@@ -228,8 +263,9 @@ def _recuperar_empresa(
 def _respuesta_sin_contexto(
     empresa_id: int,
     pregunta: str,
-    inicio: float,
+    duracion_s: float,
     fragmentos: tuple[ResultadoBusqueda, ...],
+    pipeline: Pipeline,
 ) -> RespuestaRag:
     return RespuestaRag(
         empresa_id=empresa_id,
@@ -238,17 +274,13 @@ def _respuesta_sin_contexto(
         respuesta=SIN_INFORMACION,
         fragmentos=fragmentos,
         fuentes=(),
-        duracion_s=time.perf_counter() - inicio,
+        duracion_s=duracion_s,
+        pipeline=pipeline,
     )
 
 
-def _generar(
-    configuracion: ConfiguracionVertex,
-    empresa_id: int,
-    pregunta: str,
-    fragmentos: tuple[ResultadoBusqueda, ...],
-) -> tuple[str, tuple[FuenteCitada, ...]]:
-    """Llama a Gemini solo con los fragmentos ya verificados de esta empresa."""
+def _llamar_gemini(configuracion: ConfiguracionVertex, contenido: str) -> object:
+    """Llama a Gemini solo con el contexto ya construido de esta empresa."""
     try:
         # vertexai=True selecciona Vertex y ADC. No se pasa ninguna clave.
         cliente = genai.Client(
@@ -256,9 +288,9 @@ def _generar(
             project=configuracion.proyecto,
             location=configuracion.region,
         )
-        respuesta = cliente.models.generate_content(
+        return cliente.models.generate_content(
             model=configuracion.modelo,
-            contents=_contenido_usuario(empresa_id, pregunta, fragmentos),
+            contents=contenido,
             config=types.GenerateContentConfig(
                 system_instruction=INSTRUCCIONES,
                 temperature=TEMPERATURA,
@@ -278,7 +310,6 @@ def _generar(
             "Gemini no pudo generar una respuesta. No se inventa el contenido. "
             f"{_sanear(f'{type(exc).__name__}: {exc}')}"
         ) from None
-    return _interpretar_generacion(respuesta, fragmentos, empresa_id)
 
 
 def _contenido_usuario(

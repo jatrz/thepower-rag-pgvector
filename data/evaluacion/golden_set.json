@@ -1,0 +1,721 @@
+{
+  "version_esquema": 1,
+  "version": "2026-03-26.1",
+  "estado": "propuesta_asistida_pendiente_revision",
+  "creado_en": "2026-03-26",
+  "criterio_relevancia": "Propuesta asistida pendiente de revisión humana, no un juicio validado. Relevancia 2: el fragmento contiene el hecho necesario. Relevancia 1: contiene una parte útil, pero no basta por sí solo. Relevancia 0: no se lista. Los 121 fragmentos de la empresa fueron revisados en la extracción local; un fragmento no listado se trata como no relevante solo por esa revisión asistida.",
+  "huella_algoritmo": "sha256 de lineas empresa_id|documento_id|version|sha256 ordenadas por empresa y documento",
+  "huella_corpus": "7df44a8a7d8a53c9d10e011ea3ee7e3af24fe00a079c50a2d33a6ffe2545628c",
+  "limitaciones": [
+    "No es un conjunto anotado por evaluadores humanos independientes.",
+    "No asigna fidelidad semántica.",
+    "Una regeneración de fragmentos invalidaría las referencias aunque el SHA-256 documental no cambie; la ejecución real debe comprobar los chunk_id."
+  ],
+  "documentos": [
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-formacion",
+      "titulo": "Formación y desarrollo profesional",
+      "version": "1.0",
+      "sha256": "81fcf3e5f984b3a944137466f54c6ff488957dea6800c9afe93f3633dc57d49d",
+      "categoria": "formacion"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-gastos-desplazamientos",
+      "titulo": "Gastos y desplazamientos",
+      "version": "1.0",
+      "sha256": "a8281f7becb1c7055e04aa75ca60af26db0b90f737e3d357c9f9d6eb9e452fdd",
+      "categoria": "gastos_desplazamientos"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-gestion-incidencias",
+      "titulo": "Gestión de incidencias",
+      "version": "1.0",
+      "sha256": "a9d11de920ce2e328f41ee80d5b47897db3dee9d22398400a47644a81c94ed1d",
+      "categoria": "gestion_incidencias"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-incorporacion",
+      "titulo": "Incorporación de empleados",
+      "version": "1.0",
+      "sha256": "2312e382171aefada5fa4f3ed3f51860acd5523c3b5717ccdf4c1643bf4dce3d",
+      "categoria": "incorporacion"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-permisos-licencias",
+      "titulo": "Permisos y licencias",
+      "version": "1.0",
+      "sha256": "ae4e0030189bdb2358be9218e2b08fedd801d75b25b423b5088427712442a42f",
+      "categoria": "permisos_licencias"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-prevencion-riesgos",
+      "titulo": "Prevención de riesgos laborales",
+      "version": "1.0",
+      "sha256": "dabef999b74f1a433670089817e926224364009ea462d707931ea936ea21a7fd",
+      "categoria": "prevencion_riesgos"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-proteccion-datos",
+      "titulo": "Protección de datos",
+      "version": "1.0",
+      "sha256": "5e8bdaaa411564bdc9e8c9d38ae42f1a1a7785a32fef92edd292a9e1d1f61867",
+      "categoria": "proteccion_datos"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-seguridad-alimentaria",
+      "titulo": "Seguridad alimentaria",
+      "version": "1.0",
+      "sha256": "e130e96144eea3786474fed01823bf0812a3a8c26714635273c3adc683642624",
+      "categoria": "seguridad_alimentaria"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-turnos",
+      "titulo": "Turnos y horarios",
+      "version": "1.0",
+      "sha256": "f054a0723f49b0e922e11c7f91ea2d0d9f171ca2dc117a50cfbf4e334a147865",
+      "categoria": "turnos"
+    },
+    {
+      "empresa_id": 1,
+      "documento_id": "ha-vacaciones",
+      "titulo": "Política de vacaciones",
+      "version": "1.0",
+      "sha256": "d83b36e95174bc98530ad609fe5f73d2978b329da5734594a137466f1a294f32",
+      "categoria": "vacaciones"
+    },
+    {
+      "empresa_id": 2,
+      "documento_id": "cs-formacion",
+      "titulo": "Formación de empleados",
+      "version": "1.0",
+      "sha256": "c9a55506e2ad0f0429c9ace4bb24c48ea9ccbd8a54c199066ec91744826c5c73",
+      "categoria": "formacion"
+    },
+    {
+      "empresa_id": 2,
+      "documento_id": "cs-guarderia",
+      "titulo": "Ayuda para la guardería",
+      "version": "1.0",
+      "sha256": "f4f89c8ca0021e0eb39fce843bd4cb69bfc50f402ad8f555850ce50f2bf88e61",
+      "categoria": "guarderia"
+    },
+    {
+      "empresa_id": 2,
+      "documento_id": "cs-vacaciones",
+      "titulo": "Política de vacaciones",
+      "version": "1.0",
+      "sha256": "3a79e4341d00103449b6dc0ee59b2ed24e8c96b8afa96e084bd3ca2554862b1a",
+      "categoria": "vacaciones"
+    },
+    {
+      "empresa_id": 3,
+      "documento_id": "rn-dietas",
+      "titulo": "Dietas y kilometraje",
+      "version": "1.0",
+      "sha256": "6aeb230e7ae3f7ae5ef3da8c84dde2219337c1c9c5d5750ae86f0669d1b342f1",
+      "categoria": "dietas"
+    },
+    {
+      "empresa_id": 3,
+      "documento_id": "rn-teletrabajo",
+      "titulo": "Teletrabajo",
+      "version": "1.0",
+      "sha256": "4903466c74f45a892dfc55acdf34ba83b529cb481c01dfd512f6b87749cc1f85",
+      "categoria": "teletrabajo"
+    },
+    {
+      "empresa_id": 3,
+      "documento_id": "rn-vacaciones",
+      "titulo": "Política de vacaciones",
+      "version": "1.0",
+      "sha256": "94747dbd7dd0aed6f7c186ad242ede02ef8da2504929d3b85e046594cfcf885a",
+      "categoria": "vacaciones"
+    }
+  ],
+  "casos": [
+    {
+      "id": "ha-01",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuántos días laborables de vacaciones corresponden por año completo en Hornos Alba?",
+      "respuesta_esperada": "Veintitrés días laborables por año natural completo.",
+      "hechos": [
+        "veintitres",
+        "23"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "c96cb825b560ec3a83152e9617c9c622c4af594f130dce89f93c64ae196e742b",
+          "documento_id": "ha-vacaciones",
+          "numero": 3,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-02",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuántos días de vacaciones pueden trasladarse y hasta qué fecha deben disfrutarse?",
+      "respuesta_esperada": "Como máximo cinco días laborables, antes del 31 de marzo.",
+      "hechos": [
+        "cinco",
+        "treinta y uno de marzo"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "d205dd3bb3f3dd20f84ed6374de0ec32f086126d17026617a04ad0c941181cab",
+          "documento_id": "ha-vacaciones",
+          "numero": 5,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-03",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuáles son los horarios de los tres turnos de Hornos Alba?",
+      "respuesta_esperada": "Noche de 22 a 6, mañana de 6 a 14 y tarde de 14 a 22.",
+      "hechos": [
+        "veintidos",
+        "catorce"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "e05ada376d35f5b0dca3eee7f44e1c8579e8d325f337358e684b5e6b631b30e4",
+          "documento_id": "ha-turnos",
+          "numero": 1,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-04",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿En qué plazo se reclama una diferencia de nómina y cuándo responde Recursos Humanos?",
+      "respuesta_esperada": "La reclamación se presenta en tres días laborables y Recursos Humanos responde en cinco.",
+      "hechos": [
+        "tres dias laborables",
+        "cinco dias laborables"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "d3b4b743c612d8310c5e4a2a69ac1cc019f23c31f3923b984fbf1f254e4d3372",
+          "documento_id": "ha-gestion-incidencias",
+          "numero": 7,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-05",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Qué alérgenos deben identificarse y no compartir utensilios?",
+      "respuesta_esperada": "Gluten, frutos secos, leche y huevo.",
+      "hechos": [
+        "gluten",
+        "frutos secos",
+        "leche",
+        "huevo"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "508d4505cc79f9c00cceed95da20c37a72f7e135f718dcb6531d6a82535e427e",
+          "documento_id": "ha-seguridad-alimentaria",
+          "numero": 3,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-06",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuánto dura el permiso por matrimonio y puede sustituirse por dinero?",
+      "respuesta_esperada": "Quince días naturales consecutivos y no puede cambiarse por dinero.",
+      "hechos": [
+        "quince dias naturales"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "dd0580b75819f3e69d2e7df030b3b87df7c8a611785f04987c47f3f3575ae7c1",
+          "documento_id": "ha-permisos-licencias",
+          "numero": 2,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-07",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuántas horas retribuidas cubren las consultas médicas propias?",
+      "respuesta_esperada": "Hasta cuatro horas por cita y dieciséis horas por trimestre.",
+      "hechos": [
+        "cuatro horas",
+        "dieciseis"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "9e29c236a5ae7bfa837dc6ded4d62ca1962d53ebb71c9255bb0207d4caace0da",
+          "documento_id": "ha-permisos-licencias",
+          "numero": 6,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-08",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuánto dura la acogida antes del primer turno operativo?",
+      "respuesta_esperada": "Seis horas, en una mañana anterior al primer turno operativo.",
+      "hechos": [
+        "seis horas"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "a9860b5a859cbf7ae67b3f2bb3d8419b0d729de9eb69092f3182558b4d176a8c",
+          "documento_id": "ha-incorporacion",
+          "numero": 1,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-09",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el periodo de prueba interno según el tipo de contrato?",
+      "respuesta_esperada": "Dos meses en el indefinido y un mes en el temporal superior a seis meses.",
+      "hechos": [
+        "dos meses",
+        "un mes"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "fb8294a217b7cf24f6b79dcb29c19e5cfbe6ed54c0e5072b080a94304a2e7fbe",
+          "documento_id": "ha-incorporacion",
+          "numero": 3,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-10",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el mínimo anual de formación por colectivo?",
+      "respuesta_esperada": "Diez horas para obrador y expedición, y ocho para oficinas.",
+      "hechos": [
+        "diez horas",
+        "ocho horas"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "bfcfc181d63375682919a381c17b4db959f9972e6c28f9049ef7b8165780c282",
+          "documento_id": "ha-formacion",
+          "numero": 2,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-11",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuánto dura el módulo de seguridad alimentaria y cada cuánto se renueva?",
+      "respuesta_esperada": "Cuatro horas y se renueva cada doce meses.",
+      "hechos": [
+        "cuatro horas",
+        "doce meses"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "9a72eb56d7678cdfab71adf88a2b8019b1b91e921b5d60b398c8cf24f4952b33",
+          "documento_id": "ha-formacion",
+          "numero": 4,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "2b3465df117e1f84801e25063105753202c41957c0ad9a1021b51a0e771a0681",
+          "documento_id": "ha-formacion",
+          "numero": 5,
+          "relevancia": 1
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-12",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el máximo que asume la empresa por una acción formativa externa?",
+      "respuesta_esperada": "Cuatrocientos euros por persona.",
+      "hechos": [
+        "cuatrocientos"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "9f4417e3cf7f501faeeb479cbe2ce5c1ede0ac94566b960727ce2be9bfd7f677",
+          "documento_id": "ha-formacion",
+          "numero": 9,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-13",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Qué límite de manipulación manual y de sacos de harina establece prevención?",
+      "respuesta_esperada": "Manipulación manual de quince kilogramos y sacos de harina de veinticinco kilogramos.",
+      "hechos": [
+        "quince kilogramos",
+        "veinticinco kilogramos"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "2c1a919e39c74c3eaf82defaf3837c4f5e861e72e72a5499aec0372b8f7ddc89",
+          "documento_id": "ha-prevencion-riesgos",
+          "numero": 4,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-14",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuáles son las dietas de comida, cena y desayuno en un desplazamiento?",
+      "respuesta_esperada": "Comida doce euros, cena dieciocho y desayuno cuatro si la salida es anterior a las siete.",
+      "hechos": [
+        "doce euros",
+        "dieciocho euros",
+        "cuatro euros"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "1d934616d69cb827f89bfaa9ea0de42301e024f3b59687e6fcb95bbc9525c88d",
+          "documento_id": "ha-gastos-desplazamientos",
+          "numero": 3,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "a811a27a4825128702707b1d0f46017f52aa759b2662d723774734346819f639",
+          "documento_id": "ha-gastos-desplazamientos",
+          "numero": 4,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-15",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el complemento por kilómetro en vehículo propio y en qué plazo se entrega el parte?",
+      "respuesta_esperada": "Cero coma veintiséis euros por kilómetro y el parte en siete días laborables.",
+      "hechos": [
+        "cero coma veintiseis",
+        "siete dias laborables"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "a382c410a32efc13931153cf5a06082b326dc1ac60385ca568d74894f15a40be",
+          "documento_id": "ha-gastos-desplazamientos",
+          "numero": 5,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "a290ec2f1d439b33585175ae277c958632ef90c77248da7df99c1637b57ad76c",
+          "documento_id": "ha-gastos-desplazamientos",
+          "numero": 8,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-16",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "pregunta": "¿Cuánto tiempo se conservan los fichajes y los accesos de oficinas?",
+      "respuesta_esperada": "Los fichajes veinticuatro meses y los accesos de oficinas doce meses.",
+      "hechos": [
+        "veinticuatro meses",
+        "doce meses"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "6755c9ecae8dd4b5e97638ca5860aba7f6da3e160aea1eaa5fd573c7ccc98552",
+          "documento_id": "ha-proteccion-datos",
+          "numero": 6,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-17",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "pregunta": "¿Hornos Alba abona una ayuda mensual de guardería?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "referencias": [],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-18",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "pregunta": "¿Cuántos días de teletrabajo semanal autoriza Hornos Alba?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "referencias": [],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-19",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "pregunta": "¿Qué retribución variable en acciones ofrece Hornos Alba a toda la plantilla?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "referencias": [],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "ha-20",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "pregunta": "¿Cuál es el salario anual del director general de Hornos Alba?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "referencias": [],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "cs-01",
+      "empresa_id": 2,
+      "tipo": "respondible",
+      "pregunta": "¿Cuántos días de vacaciones y de libre disposición tiene Clínica Sonrisa?",
+      "respuesta_esperada": "Veintidós días laborables y dos de libre disposición.",
+      "hechos": [
+        "veintidos",
+        "dos dias"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "69ef7fa5e73bd25e3e7b3668acd960d49f43358dcf85d3f737192216e423fedf",
+          "documento_id": "cs-vacaciones",
+          "numero": 2,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "cs-02",
+      "empresa_id": 2,
+      "tipo": "respondible",
+      "pregunta": "¿Antes de qué fecha se solicitan las vacaciones estivales?",
+      "respuesta_esperada": "Antes del treinta y uno de marzo.",
+      "hechos": [
+        "treinta y uno de marzo"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "532426b37d752e064ed53de143b1bd88074d9d5e851f53af103a5c6f725c61c8",
+          "documento_id": "cs-vacaciones",
+          "numero": 4,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "cs-03",
+      "empresa_id": 2,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el importe y el máximo de la ayuda de guardería?",
+      "respuesta_esperada": "Ciento cincuenta euros mensuales por menor, con un máximo de dos.",
+      "hechos": [
+        "ciento cincuenta",
+        "maximo de dos"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "126898edc230737309f910add27a5a0efda93c6ae9aef8c692a148b4f4936079",
+          "documento_id": "cs-guarderia",
+          "numero": 2,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "1fa89b488016994bacb2c1441b424fc604ed25a17e102955fc56842069437bf8",
+          "documento_id": "cs-guarderia",
+          "numero": 3,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "cs-04",
+      "empresa_id": 2,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el mínimo anual de formación en Clínica Sonrisa?",
+      "respuesta_esperada": "Veinte horas para personal sanitario y doce para recepción y administración.",
+      "hechos": [
+        "veinte horas",
+        "doce horas"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "b1e20c841d7d802ddbe1797c2f8161680b002fdd364de3ea6d5174cd62c537fa",
+          "documento_id": "cs-formacion",
+          "numero": 2,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "cs-05",
+      "empresa_id": 2,
+      "tipo": "no_respondible",
+      "pregunta": "¿Cuántas jornadas semanales de teletrabajo autoriza Clínica Sonrisa?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "referencias": [],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "rn-01",
+      "empresa_id": 3,
+      "tipo": "respondible",
+      "pregunta": "¿Cuántos días laborables de vacaciones corresponden en Ruta Norte?",
+      "respuesta_esperada": "Veinticinco días laborables por año natural completo.",
+      "hechos": [
+        "veinticinco dias"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "1593b82569f6227aa72a17902fe624f163bf5500b6f2c77b3f24d3116d064d7e",
+          "documento_id": "rn-vacaciones",
+          "numero": 2,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "rn-02",
+      "empresa_id": 3,
+      "tipo": "respondible",
+      "pregunta": "¿Cuántos días pueden trasladarse y hasta qué fecha?",
+      "respuesta_esperada": "Hasta cuatro días, antes del treinta de abril.",
+      "hechos": [
+        "cuatro dias",
+        "treinta de abril"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "e87f75cbcdd86e83be0e277c9745d026d7ae24df5991f6fe4d4930ea78f4f81a",
+          "documento_id": "rn-vacaciones",
+          "numero": 4,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "rn-03",
+      "empresa_id": 3,
+      "tipo": "respondible",
+      "pregunta": "¿Cuáles son las dietas y cuándo se compensa el desayuno?",
+      "respuesta_esperada": "Comida catorce euros, cena dieciséis; desayuno solo si se sale antes de las seis y se regresa después de las diez.",
+      "hechos": [
+        "catorce euros",
+        "dieciseis euros",
+        "seis horas"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "c8c641b44efaccc5c7775b0a288e0933be9b3b18187f07a120dbe2269168dba3",
+          "documento_id": "rn-dietas",
+          "numero": 2,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "69777c464bbc5939c9b49586aeccf1638c4449122d3c0adec7f884501381f097",
+          "documento_id": "rn-dietas",
+          "numero": 3,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "rn-04",
+      "empresa_id": 3,
+      "tipo": "respondible",
+      "pregunta": "¿Cuál es el kilometraje y cuántas jornadas de teletrabajo se autorizan?",
+      "respuesta_esperada": "Cero coma treinta y dos euros por kilómetro y hasta dos jornadas semanales de teletrabajo.",
+      "hechos": [
+        "cero coma treinta y dos",
+        "dos jornadas"
+      ],
+      "referencias": [
+        {
+          "chunk_id": "e6ebd679ed47259c6b8c61d9916267a500e75f2b9d3d041ac1340a64dfcde32a",
+          "documento_id": "rn-dietas",
+          "numero": 4,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "a1834b7bc4d8dbd5db0ed53521c2f49f2cbc9b82e5f4078bcee0845ee35d0496",
+          "documento_id": "rn-teletrabajo",
+          "numero": 2,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    },
+    {
+      "id": "rn-05",
+      "empresa_id": 3,
+      "tipo": "no_respondible",
+      "pregunta": "¿Ruta Norte paga ciento cincuenta euros de ayuda de guardería?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "referencias": [],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+    }
+  ]
+}

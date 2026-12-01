@@ -22,3 +22,6 @@ httpx2==2.16.2
 # Sin extras: no arrastra uvloop ni modifica python-dotenv ya fijado.
 fastapi==0.165.0
 uvicorn==0.54.0
+
+# Comprobación de texto extraíble en scripts/build_corpus.py. No lo instala el script.
+pypdf==7.2.0
