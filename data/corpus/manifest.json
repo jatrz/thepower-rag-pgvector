@@ -1,0 +1,178 @@
+[
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-vacaciones",
+    "titulo": "Política de vacaciones",
+    "version": "1.0",
+    "categoria": "vacaciones",
+    "formato": "pdf",
+    "ruta": "hornos_alba/01_vacaciones.pdf",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-turnos",
+    "titulo": "Turnos y horarios",
+    "version": "1.0",
+    "categoria": "turnos",
+    "formato": "markdown",
+    "ruta": "hornos_alba/02_turnos.md",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-seguridad-alimentaria",
+    "titulo": "Seguridad alimentaria",
+    "version": "1.0",
+    "categoria": "seguridad_alimentaria",
+    "formato": "pdf",
+    "ruta": "hornos_alba/03_seguridad_alimentaria.pdf",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-permisos-licencias",
+    "titulo": "Permisos y licencias",
+    "version": "1.0",
+    "categoria": "permisos_licencias",
+    "formato": "pdf",
+    "ruta": "hornos_alba/04_permisos_licencias.pdf",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-incorporacion",
+    "titulo": "Incorporación de empleados",
+    "version": "1.0",
+    "categoria": "incorporacion",
+    "formato": "markdown",
+    "ruta": "hornos_alba/05_incorporacion.md",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-formacion",
+    "titulo": "Formación y desarrollo profesional",
+    "version": "1.0",
+    "categoria": "formacion",
+    "formato": "markdown",
+    "ruta": "hornos_alba/06_formacion.md",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-prevencion-riesgos",
+    "titulo": "Prevención de riesgos laborales",
+    "version": "1.0",
+    "categoria": "prevencion_riesgos",
+    "formato": "pdf",
+    "ruta": "hornos_alba/07_prevencion_riesgos.pdf",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-gastos-desplazamientos",
+    "titulo": "Gastos y desplazamientos",
+    "version": "1.0",
+    "categoria": "gastos_desplazamientos",
+    "formato": "txt",
+    "ruta": "hornos_alba/08_gastos_desplazamientos.txt",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-proteccion-datos",
+    "titulo": "Protección de datos",
+    "version": "1.0",
+    "categoria": "proteccion_datos",
+    "formato": "markdown",
+    "ruta": "hornos_alba/09_proteccion_datos.md",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 1,
+    "empresa_nombre": "Hornos Alba",
+    "documento_id": "ha-gestion-incidencias",
+    "titulo": "Gestión de incidencias",
+    "version": "1.0",
+    "categoria": "gestion_incidencias",
+    "formato": "txt",
+    "ruta": "hornos_alba/10_gestion_incidencias.txt",
+    "origen": "nuevo"
+  },
+  {
+    "empresa_id": 2,
+    "empresa_nombre": "Clínica Sonrisa",
+    "documento_id": "cs-vacaciones",
+    "titulo": "Política de vacaciones",
+    "version": "1.0",
+    "categoria": "vacaciones",
+    "formato": "markdown",
+    "ruta": "clinica_sonrisa/01_vacaciones.md",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 2,
+    "empresa_nombre": "Clínica Sonrisa",
+    "documento_id": "cs-guarderia",
+    "titulo": "Ayuda para la guardería",
+    "version": "1.0",
+    "categoria": "guarderia",
+    "formato": "markdown",
+    "ruta": "clinica_sonrisa/02_guarderia.md",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 2,
+    "empresa_nombre": "Clínica Sonrisa",
+    "documento_id": "cs-formacion",
+    "titulo": "Formación de empleados",
+    "version": "1.0",
+    "categoria": "formacion",
+    "formato": "markdown",
+    "ruta": "clinica_sonrisa/03_formacion.md",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 3,
+    "empresa_nombre": "Ruta Norte",
+    "documento_id": "rn-vacaciones",
+    "titulo": "Política de vacaciones",
+    "version": "1.0",
+    "categoria": "vacaciones",
+    "formato": "markdown",
+    "ruta": "ruta_norte/01_vacaciones.md",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 3,
+    "empresa_nombre": "Ruta Norte",
+    "documento_id": "rn-dietas",
+    "titulo": "Dietas y kilometraje",
+    "version": "1.0",
+    "categoria": "dietas",
+    "formato": "markdown",
+    "ruta": "ruta_norte/02_dietas.md",
+    "origen": "existente"
+  },
+  {
+    "empresa_id": 3,
+    "empresa_nombre": "Ruta Norte",
+    "documento_id": "rn-teletrabajo",
+    "titulo": "Teletrabajo",
+    "version": "1.0",
+    "categoria": "teletrabajo",
+    "formato": "markdown",
+    "ruta": "ruta_norte/03_teletrabajo.md",
+    "origen": "existente"
+  }
+]

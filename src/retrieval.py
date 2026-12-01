@@ -1,7 +1,9 @@
 """Búsqueda vectorial semántica limitada a una empresa.
 
-La consulta usa la distancia coseno de pgvector y el mismo modelo local de la
-ingesta. No llama a Gemini ni a ningún servicio externo de embeddings.
+La consulta usa la distancia coseno exacta de pgvector, el join normalizado de
+documentos y fragmentos, y el mismo contrato vectorial que la ingesta. No llama
+a Gemini ni a ningún servicio externo de embeddings. Si el contrato persistido
+falta o no coincide, no se atribuye una identidad a los vectores ni se busca.
 
 Seguridad: ``empresa_id`` debe proceder, en producción, de una identidad
 autenticada por el servidor. No se deduce de la pregunta ni de un modelo de
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import math
 import sys
+import time
 from decimal import Decimal
 from dataclasses import dataclass
 from typing import Any
@@ -24,20 +27,33 @@ from pgvector import Vector
 
 from src.config import ConfiguracionError, rol_de_empresa
 from src.database import ErrorConexion, conexion_empresa
-from src.embeddings import EMBEDDING_DIM, generate_embedding
-from src.ingest import EMPRESAS_ESPERADAS, SEPARADOR_DOCUMENTO
+from src.embeddings import EMBEDDING_DIM, ContratoVectorial, contrato_vectorial, generate_embedding
+from src.ingest import EMPRESAS_ESPERADAS
+from src.instrumentacion import RegistroEtapas, anotar
 
-# La estructura está fijada por el contrato de búsqueda. Los cuatro valores
-# llegan como parámetros; no se concatena la pregunta ni el identificador.
+# La estructura está fijada por el contrato de búsqueda. Los valores llegan
+# como parámetros; no se concatena la pregunta ni el identificador.
+CONSULTA_CONTRATO = """
+SELECT id, modelo, revision, dimensiones, longitud_maxima,
+       tipo_datos, normalizacion
+FROM public.contrato_vectorial
+ORDER BY id
+"""
+
 CONSULTA_BUSQUEDA = """
 SELECT
-    empresa_id,
-    documento,
-    texto,
-    1 - (embedding <=> %s) AS similitud
-FROM fragmentos
-WHERE empresa_id = %s
-ORDER BY embedding <=> %s, id
+    f.empresa_id,
+    f.documento_id,
+    d.titulo,
+    f.numero_fragmento,
+    f.texto,
+    1 - (f.embedding <=> %s) AS similitud
+FROM public.fragmentos AS f
+JOIN public.documentos AS d
+  ON d.empresa_id = f.empresa_id
+ AND d.documento_id = f.documento_id
+WHERE f.empresa_id = %s
+ORDER BY f.embedding <=> %s, f.id
 LIMIT %s
 """
 
@@ -73,6 +89,8 @@ def buscar(
     empresa_id: int,
     pregunta: str,
     top_k: int = TOP_K_PREDETERMINADO,
+    *,
+    registro: RegistroEtapas | None = None,
 ) -> list[ResultadoBusqueda]:
     """Recupera los fragmentos más próximos de una sola empresa.
 
@@ -88,32 +106,50 @@ def buscar(
         No se aplica ningún umbral de similitud.
 
     Raises:
-        RecuperacionError: Si los parámetros no son válidos, el formato de
-            ``documento`` no se puede interpretar o algún fragmento no
-            pertenece a la empresa solicitante. En ese último caso no se
-            devuelve ningún resultado.
+        RecuperacionError: Si los parámetros no son válidos, el contrato
+            vectorial falta o no coincide, el origen normalizado no se puede
+            interpretar o algún fragmento no pertenece a la empresa
+            solicitante. En ese último caso no se devuelve ningún resultado.
         ConfiguracionError: Si ``empresa_id`` no tiene un rol conocido.
         ErrorConexion: Si falla la conexión de esa empresa. No se reintenta
             con el rol administrativo.
     """
+    inicio_validacion = time.perf_counter()
     pregunta_valida = _validar_parametros(empresa_id, pregunta, top_k)
     rol_esperado = rol_de_empresa(empresa_id)
-    vector = _embedding_de_pregunta(pregunta_valida)
+    esperado = _contrato_esperado()
     with conexion_empresa(empresa_id) as conexion:
-        # register_vector ya ejecutó una consulta al abrir la conexión.
-        # Se cierra esa transacción de catálogo, sin confirmar datos de negocio,
-        # para poder marcar como solo lectura la transacción de búsqueda.
-        conexion.rollback()
+        # La inferencia puede tardar. No retiene la instantánea ni impide que
+        # otra sesión confirme un contrato nuevo mientras se calcula el vector.
+        _comprobar_sesion_y_contrato(conexion, rol_esperado, esperado)
+        anotar(registro, "validacion_contrato", inicio_validacion)
+        inicio_embedding = time.perf_counter()
+        vector = _embedding_de_pregunta(pregunta_valida)
+        if vector.dimensions() != esperado.dimensiones:
+            anotar(registro, "embedding_pregunta", inicio_embedding)
+            raise RecuperacionError(
+                "El embedding de la pregunta no coincide con el contrato vectorial. "
+                "No se realiza la búsqueda."
+            )
+        anotar(registro, "embedding_pregunta", inicio_embedding)
+        # La comprobación definitiva y la búsqueda comparten una instantánea.
+        # REPEATABLE READ impide ver un contrato nuevo y vectores antiguos, o
+        # al revés, si la ingesta confirma ambos cambios en otra transacción.
+        inicio_busqueda = time.perf_counter()
         with conexion.cursor() as cursor:
-            cursor.execute("SET TRANSACTION READ ONLY")
+            cursor.execute(
+                "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+            )
             _exigir_rol_de_empresa(cursor, rol_esperado)
+            _exigir_contrato_compatible(cursor, esperado)
             cursor.execute(
                 CONSULTA_BUSQUEDA,
                 (vector, empresa_id, vector, top_k),
             )
             filas = cursor.fetchall()
-        # Dentro de la transacción: una discrepancia la revierte y no hay retorno.
-        return _resultados_de_la_empresa(empresa_id, filas)
+        resultados = _resultados_de_la_empresa(empresa_id, filas)
+        anotar(registro, "recuperacion_postgresql", inicio_busqueda)
+        return resultados
 
 
 def main() -> None:
@@ -152,6 +188,103 @@ def _validar_parametros(empresa_id: object, pregunta: object, top_k: object) -> 
     return pregunta.strip()
 
 
+def _contrato_esperado() -> ContratoVectorial:
+    """Obtiene la identidad vectorial de la ingesta, no la de los datos almacenados."""
+    try:
+        return contrato_vectorial()
+    except Exception as exc:
+        raise RecuperacionError(
+            "No se pudo determinar el contrato vectorial de la ingesta. "
+            "No se atribuye una identidad a los fragmentos."
+        ) from exc
+
+
+def _comprobar_sesion_y_contrato(
+    conexion: psycopg.Connection[tuple[Any, ...]],
+    rol_esperado: str,
+    esperado: ContratoVectorial,
+) -> None:
+    """Rechaza rol o contrato incompatible antes de calcular el embedding."""
+    conexion.rollback()
+    with conexion.cursor() as cursor:
+        cursor.execute("SET TRANSACTION READ ONLY")
+        _exigir_rol_de_empresa(cursor, rol_esperado)
+        _exigir_contrato_compatible(cursor, esperado)
+    conexion.rollback()
+
+
+def _exigir_contrato_compatible(
+    cursor: psycopg.Cursor[tuple[Any, ...]],
+    esperado: ContratoVectorial,
+) -> None:
+    """Aborta antes de generar o buscar si el singleton no es el de la ingesta."""
+    cursor.execute(CONSULTA_CONTRATO)
+    filas = cursor.fetchall()
+    if len(filas) != 1:
+        raise RecuperacionError(
+            "No hay un contrato vectorial único. No se atribuye una identidad "
+            "a los fragmentos ni se realiza la búsqueda."
+        )
+    fila = filas[0]
+    if len(fila) != 7:
+        raise RecuperacionError(
+            "El contrato vectorial persistido está incompleto. No se realiza la búsqueda."
+        )
+    actual = (
+        _texto_de_contrato(fila[1]),
+        _texto_de_contrato(fila[2]),
+        _entero_de_contrato(fila[3]),
+        _entero_de_contrato(fila[4]),
+        _texto_de_contrato(fila[5]),
+        _texto_de_contrato(fila[6]),
+    )
+    referencia = (
+        esperado.modelo,
+        esperado.revision,
+        int(esperado.dimensiones),
+        int(esperado.longitud_maxima),
+        esperado.tipo_datos,
+        esperado.normalizacion,
+    )
+    diferentes = [
+        nombre
+        for nombre, valor, referencia_campo in zip(
+            ("modelo", "revision", "dimensiones", "longitud_maxima", "tipo_datos", "normalizacion"),
+            actual,
+            referencia,
+            strict=True,
+        )
+        if valor != referencia_campo
+    ]
+    if _entero_de_contrato(fila[0]) != 1:
+        diferentes.insert(0, "id")
+    if diferentes:
+        campos = ", ".join(diferentes) if diferentes else "id"
+        raise RecuperacionError(
+            "El contrato vectorial almacenado no coincide "
+            f"({campos}). No se atribuye una identidad a los fragmentos "
+            "ni se realiza la búsqueda."
+        )
+
+
+def _texto_de_contrato(valor: object) -> str:
+    if not isinstance(valor, str) or not valor.strip():
+        raise RecuperacionError(
+            "El contrato vectorial persistido no es interpretable. "
+            "No se realiza la búsqueda."
+        )
+    return valor
+
+
+def _entero_de_contrato(valor: object) -> int:
+    if isinstance(valor, bool) or not isinstance(valor, int):
+        raise RecuperacionError(
+            "El contrato vectorial persistido no es interpretable. "
+            "No se realiza la búsqueda."
+        )
+    return valor
+
+
 def _embedding_de_pregunta(pregunta: str) -> Vector:
     """Genera el vector local con el mismo contrato que la ingesta."""
     vector = generate_embedding(pregunta)
@@ -187,18 +320,18 @@ def _resultados_de_la_empresa(
     """Interpreta el origen y aborta si cualquier fila es de otra empresa."""
     resultados: list[ResultadoBusqueda] = []
     for fila in filas:
-        if len(fila) != 4:
+        if len(fila) != 6:
             raise RecuperacionError(
                 "La consulta devolvió una fila incompleta. No se devuelven resultados."
             )
-        empresa_fila, documento, texto, similitud = fila
+        empresa_fila, documento_id, titulo, numero, texto, similitud = fila
         if empresa_fila != empresa_id:
             raise RecuperacionError(
                 "Se recuperó un fragmento de otra empresa "
                 f"(solicitante={empresa_id}, propietario={empresa_fila}). "
                 "No se devuelve ningún resultado."
             )
-        documento_id, numero, titulo = _interpretar_documento(documento)
+        documento_id, numero, titulo = _interpretar_origen(documento_id, numero, titulo)
         if not isinstance(texto, str) or not texto.strip():
             raise RecuperacionError(
                 "Un fragmento recuperado no tiene texto. No se devuelven resultados."
@@ -227,26 +360,21 @@ def _resultados_de_la_empresa(
     return resultados
 
 
-def _interpretar_documento(documento: object) -> tuple[str, int, str]:
-    """Separa id, número y título según el formato de src/ingest.py."""
-    if not isinstance(documento, str):
+def _interpretar_origen(
+    documento_id: object,
+    numero: object,
+    titulo: object,
+) -> tuple[str, int, str]:
+    """Usa las columnas normalizadas. No reconstruye el formato documental antiguo."""
+    if not isinstance(documento_id, str) or not documento_id.strip():
         raise RecuperacionError(
-            "La columna documento no es texto. No se devuelven resultados."
+            "El documento de origen no está identificado. No se devuelven resultados."
         )
-    partes = documento.split(SEPARADOR_DOCUMENTO)
-    if len(partes) != 3:
+    if not isinstance(titulo, str) or not titulo.strip():
         raise RecuperacionError(
-            "La columna documento no sigue el formato id, número y título. "
-            "No se devuelven resultados."
+            "El título del documento no está identificado. No se devuelven resultados."
         )
-    documento_id, numero_texto, titulo = partes
-    if not documento_id or not titulo or not numero_texto.isascii() or not numero_texto.isdigit():
-        raise RecuperacionError(
-            "El origen almacenado en documento está incompleto. "
-            "No se devuelven resultados."
-        )
-    numero = int(numero_texto)
-    if numero < 1:
+    if isinstance(numero, bool) or not isinstance(numero, int) or numero < 1:
         raise RecuperacionError(
             "El número de fragmento almacenado no es válido. "
             "No se devuelven resultados."

@@ -32,6 +32,9 @@ dist/
 build/
 pip-wheel-metadata/
 
+# Resultados locales de evaluación. El Golden Set sí se versiona.
+data/evaluacion/resultados/
+
 # Archivos temporales y de sistema
 *.tmp
 *.temp

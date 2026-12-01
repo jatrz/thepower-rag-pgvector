@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import threading
+from dataclasses import dataclass
 
 # Debe fijarse antes de importar Torch. Oculta cualquier GPU visible y evita
 # que una build con CUDA inicialice dispositivos NVIDIA.
@@ -16,11 +17,19 @@ os.environ["CUDA_VISIBLE_DEVICES"] = ""
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-# Identificador de Hugging Face. La primera ejecución puede descargar los pesos.
+# Identificador de Hugging Face y revisión presente en la caché local.
+# refs/main y el único snapshot coinciden; no se selecciona otra revisión.
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+MODEL_REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
 
 # Coincide con la columna fragmentos.embedding VECTOR(384).
 EMBEDDING_DIM = 384
+# Ventana efectiva de Sentence Transformers, incluidos los tokens especiales.
+# No equivale a max_position_embeddings ni a model_max_length del tokenizador.
+LONGITUD_MAXIMA_EFECTIVA = 128
+_TIPO_DATOS = "float32"
+_NORMALIZACION = "l2"
+_TOLERANCIA_NORMA = 1e-5
 
 _DISPOSITIVO = "cpu"
 _TAMANO_LOTE = 32
@@ -32,6 +41,40 @@ _modelo: SentenceTransformer | None = None
 # RLock: la carga y la inferencia comparten el mismo candado sin bloquearse
 # si una llamada anida la otra.
 _bloqueo = threading.RLock()
+
+
+@dataclass(frozen=True, slots=True)
+class ContratoVectorial:
+    """Identidad inmutable del modelo usado para generar los vectores.
+
+    Esta información vive en memoria. No demuestra por sí sola que los
+    vectores ya almacenados se generaron con la misma revisión.
+    """
+
+    modelo: str
+    revision: str
+    dimensiones: int
+    longitud_maxima: int
+    tipo_datos: str
+    normalizacion: str
+
+
+def contrato_vectorial() -> ContratoVectorial:
+    """Devuelve el contrato efectivo tras comprobar la ventana del modelo."""
+    modelo = _obtener_modelo()
+    longitud = _longitud_maxima(modelo)
+    if longitud != LONGITUD_MAXIMA_EFECTIVA:
+        raise RuntimeError(
+            f"La ventana efectiva es {longitud}, no {LONGITUD_MAXIMA_EFECTIVA}."
+        )
+    return ContratoVectorial(
+        modelo=MODEL_NAME,
+        revision=MODEL_REVISION,
+        dimensiones=EMBEDDING_DIM,
+        longitud_maxima=longitud,
+        tipo_datos=_TIPO_DATOS,
+        normalizacion=_NORMALIZACION,
+    )
 
 
 def generate_embedding(text: str) -> np.ndarray:
@@ -100,10 +143,12 @@ def generate_embeddings(texts: list[str]) -> np.ndarray:
 def main() -> None:
     """Genera un embedding de prueba y muestra sus características."""
     texto = "La política de vacaciones establece el descanso anual del personal."
+    contrato = contrato_vectorial()
     modelo = _obtener_modelo()
     vector = generate_embedding(texto)
     norma = float(np.linalg.norm(vector))
-    print(f"Modelo: {MODEL_NAME}")
+    print(f"Modelo: {contrato.modelo}")
+    print(f"Revisión: {contrato.revision}")
     print(f"Dispositivo: {modelo.device}")
     print(f"Dimensiones: {vector.shape[0]}")
     print(f"Tipo de datos: {vector.dtype}")
@@ -127,7 +172,8 @@ def _crear_modelo() -> SentenceTransformer:
         MODEL_NAME,
         device=_DISPOSITIVO,
         backend="torch",
-        local_files_only=False,
+        revision=MODEL_REVISION,
+        local_files_only=True,
     )
     modelo.to(_DISPOSITIVO)
     modelo.eval()
@@ -145,8 +191,12 @@ def _crear_modelo() -> SentenceTransformer:
             f"se esperaban {EMBEDDING_DIM}."
         )
 
-    # Fuerza la lectura del límite real antes de aceptar textos.
-    _longitud_maxima(modelo)
+    longitud = _longitud_maxima(modelo)
+    if longitud != LONGITUD_MAXIMA_EFECTIVA:
+        raise RuntimeError(
+            f"La ventana efectiva de {MODEL_NAME}@{MODEL_REVISION} es {longitud}; "
+            f"se esperaban {LONGITUD_MAXIMA_EFECTIVA} tokens, incluidos los especiales."
+        )
     return modelo
 
 
@@ -173,15 +223,11 @@ def _longitud_maxima(modelo: SentenceTransformer) -> int:
     if isinstance(longitud, int) and 0 < longitud <= _LONGITUD_SENTINELA:
         return longitud
 
-    transformador = modelo.transformers_model
-    config = getattr(transformador, "config", None)
-    posiciones = getattr(config, "max_position_embeddings", None)
-    if isinstance(posiciones, int) and 0 < posiciones <= _LONGITUD_SENTINELA:
-        return posiciones
-
+    # max_position_embeddings del transformer (512 en este modelo) no es la
+    # ventana efectiva de Sentence Transformers y no se usa como alternativa.
     raise RuntimeError(
-        "No se pudo determinar la longitud máxima de secuencia del modelo. "
-        "Sin ese límite no es seguro generar embeddings."
+        "La ventana efectiva de Sentence Transformers no está configurada. "
+        "No se usa max_position_embeddings como sustituto."
     )
 
 
@@ -233,7 +279,7 @@ def _referencia_texto(indice: int, cantidad: int) -> str:
 
 def _normalizar_y_validar(crudos: object, cantidad: int) -> np.ndarray:
     """Convierte la salida a ``float32``, la normaliza y comprueba el contrato."""
-    vectores = np.asarray(crudos, dtype=np.float32)
+    vectores = np.asarray(crudos, dtype=np.float64)
     if vectores.shape != (cantidad, EMBEDDING_DIM):
         raise RuntimeError(
             f"Se esperaban embeddings con forma ({cantidad}, {EMBEDDING_DIM}); "
@@ -247,12 +293,19 @@ def _normalizar_y_validar(crudos: object, cantidad: int) -> np.ndarray:
         raise RuntimeError("No se puede normalizar un embedding de norma nula o no finita.")
 
     normalizados = (vectores / normas).astype(np.float32, copy=False)
+    if normalizados.dtype != np.float32:
+        raise RuntimeError(f"Los embeddings deben ser float32, no {normalizados.dtype}.")
     if not np.isfinite(normalizados).all():
         raise RuntimeError("La normalización produjo valores no finitos.")
-    if normalizados.shape[1] != EMBEDDING_DIM:
+    if normalizados.shape != (cantidad, EMBEDDING_DIM):
         raise RuntimeError(
-            f"Cada embedding debe tener {EMBEDDING_DIM} dimensiones; "
-            f"se obtuvieron {normalizados.shape[1]}."
+            f"Cada embedding debe tener forma ({cantidad}, {EMBEDDING_DIM}); "
+            f"se obtuvo {normalizados.shape}."
+        )
+    normas_finales = np.linalg.norm(normalizados, axis=1)
+    if not np.allclose(normas_finales, 1.0, rtol=0.0, atol=_TOLERANCIA_NORMA):
+        raise RuntimeError(
+            "La norma L2 final no es 1 dentro de la tolerancia absoluta de 1e-5."
         )
     return normalizados
 

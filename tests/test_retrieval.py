@@ -1,8 +1,8 @@
-"""Pruebas de recuperación vectorial sobre la base local ya ingerida.
+"""Pruebas de recuperación sobre el esquema normalizado.
 
-No modifican datos, no llaman a Gemini y no leen .env. La empresa se pasa de
-forma explícita: no se deduce de la pregunta. Los rechazos de parámetros se
-comprueban antes de abrir una conexión.
+El doble simula el filtro de empresa y el contrato vectorial. No abre
+PostgreSQL, no valida pgvector y no llama a Gemini. La empresa se pasa de
+forma explícita: no se deduce de la pregunta.
 """
 
 from __future__ import annotations
@@ -21,9 +21,17 @@ if str(_RAIZ) not in sys.path:
 from src.config import ConfiguracionError  # noqa: E402
 from src.retrieval import (  # noqa: E402
     BUSQUEDAS_DEMOSTRACION,
+    CONSULTA_BUSQUEDA,
+    CONSULTA_CONTRATO,
     RecuperacionError,
     ResultadoBusqueda,
     buscar,
+)
+from tests.soporte_busqueda import (  # noqa: E402
+    EstadoRecuperacion,
+    contrato_prueba,
+    fila_contrato,
+    instalar,
 )
 
 PREGUNTA_VACACIONES = "¿Cuántos días de vacaciones tengo?"
@@ -52,6 +60,12 @@ EMPRESAS_INVALIDAS = (
     (1.5, RecuperacionError),
 )
 TOP_K_INVALIDOS = (0, -1, -5, True, False, None, "3", 1.5, 3.0)
+
+
+@pytest.fixture(autouse=True)
+def recuperacion(monkeypatch: pytest.MonkeyPatch) -> EstadoRecuperacion:
+    """Impide abrir PostgreSQL o cargar el modelo durante estas pruebas."""
+    return instalar(monkeypatch)
 
 
 def test_las_busquedas_de_demostracion_cubren_el_contrato() -> None:
@@ -179,3 +193,182 @@ def _exigir_aislamiento(empresa_id: int, resultados: list[ResultadoBusqueda]) ->
 
 def _finita(valor: float) -> bool:
     return valor == valor and valor not in {float("inf"), float("-inf")}
+
+
+def test_la_consulta_usa_el_esquema_normalizado_y_el_contrato(
+    recuperacion: EstadoRecuperacion,
+) -> None:
+    """El doble no valida PostgreSQL: solo exige el SQL y el orden autorizados."""
+    buscar(1, PREGUNTA_VACACIONES)
+    consulta = " ".join(CONSULTA_BUSQUEDA.split())
+    assert "documento," not in consulta
+    assert "FROM public.fragmentos AS f" in consulta
+    assert "JOIN public.documentos AS d" in consulta
+    assert "f.empresa_id = %s" in consulta
+    assert "ORDER BY f.embedding <=> %s, f.id" in consulta
+    assert "FROM public.contrato_vectorial" in " ".join(CONSULTA_CONTRATO.split())
+    assert "d.empresa_id = f.empresa_id" in consulta
+    assert "d.documento_id = f.documento_id" in consulta
+    assert any("FROM public.contrato_vectorial" in item for item in recuperacion.consultas)
+    indice_contrato = next(
+        indice
+        for indice, item in enumerate(recuperacion.consultas)
+        if "contrato_vectorial" in item
+    )
+    indice_repetible = next(
+        indice
+        for indice, item in enumerate(recuperacion.consultas)
+        if "REPEATABLE READ" in item and "READ ONLY" in item
+    )
+    indice_fragmentos = next(
+        indice
+        for indice, item in enumerate(recuperacion.consultas)
+        if "FROM public.fragmentos" in item
+    )
+    assert indice_contrato < indice_repetible < indice_fragmentos
+    assert sum("contrato_vectorial" in item for item in recuperacion.consultas) == 2
+    assert recuperacion.embeddings == 1
+    assert recuperacion.conexiones == [1]
+    assert "SEPARADOR_DOCUMENTO" not in Path(_RAIZ, "src", "retrieval.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "campo",
+    ["modelo", "revision", "dimensiones", "longitud_maxima", "tipo_datos", "normalizacion"],
+)
+def test_rechaza_contrato_incompatible_sin_buscar(
+    recuperacion: EstadoRecuperacion,
+    monkeypatch: pytest.MonkeyPatch,
+    campo: str,
+) -> None:
+    valor: object = 256 if campo in {"dimensiones", "longitud_maxima"} else f"distinto-{campo}"
+    recuperacion.contrato = [fila_contrato(contrato_prueba(**{campo: valor}))]
+    monkeypatch.setattr(
+        "src.retrieval.generate_embedding",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("No debe generarse un embedding con un contrato incompatible.")
+        ),
+    )
+    with pytest.raises(RecuperacionError, match=campo):
+        buscar(1, PREGUNTA_VACACIONES)
+    assert recuperacion.embeddings == 0
+    assert not any("REPEATABLE READ" in consulta for consulta in recuperacion.consultas)
+    assert not any("FROM public.fragmentos" in consulta for consulta in recuperacion.consultas)
+
+
+def test_rechaza_contrato_no_interpretable_sin_buscar(
+    recuperacion: EstadoRecuperacion,
+) -> None:
+    """None no se convierte en texto ni autoriza la búsqueda."""
+    fila = list(fila_contrato())
+    fila[1] = None
+    recuperacion.contrato = [tuple(fila)]
+    with pytest.raises(RecuperacionError, match="interpretable"):
+        buscar(1, PREGUNTA_VACACIONES)
+    assert recuperacion.embeddings == 0
+    assert not any("FROM public.fragmentos" in consulta for consulta in recuperacion.consultas)
+
+
+def test_un_contrato_cambiado_despues_del_embedding_no_busca(
+    recuperacion: EstadoRecuperacion,
+) -> None:
+    """La segunda lectura comparte instantánea con la búsqueda y puede vetoarla."""
+    recuperacion.contratos_sucesivos = [
+        [fila_contrato()],
+        [fila_contrato(contrato_prueba(modelo="otro-modelo"))],
+    ]
+    with pytest.raises(RecuperacionError, match="modelo"):
+        buscar(1, PREGUNTA_VACACIONES)
+    assert recuperacion.embeddings == 1
+    assert any("REPEATABLE READ" in consulta for consulta in recuperacion.consultas)
+    assert not any("FROM public.fragmentos" in consulta for consulta in recuperacion.consultas)
+
+
+def test_empate_de_similitud_se_desempata_por_id(
+    recuperacion: EstadoRecuperacion,
+) -> None:
+    """El doble aplica el mismo desempate que ORDER BY distancia, id."""
+    for fila in recuperacion.fragmentos:
+        if fila["empresa_id"] == 1:
+            fila["similitud"] = 0.5
+    resultados = buscar(1, PREGUNTA_VACACIONES)
+    assert [resultado.documento_id for resultado in resultados] == [
+        "ha-vacaciones",
+        "ha-turnos",
+        "ha-formacion",
+    ]
+    assert [resultado.similitud for resultado in resultados] == [0.5, 0.5, 0.5]
+
+
+def test_rechaza_contrato_ausente_sin_atribuir_identidad(
+    recuperacion: EstadoRecuperacion,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recuperacion.contrato = []
+    monkeypatch.setattr(
+        "src.retrieval.generate_embedding",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("No debe generarse un embedding sin contrato.")
+        ),
+    )
+    with pytest.raises(RecuperacionError, match="identidad"):
+        buscar(2, PREGUNTA_GUARDERIA)
+    assert recuperacion.embeddings == 0
+    assert not any("REPEATABLE READ" in consulta for consulta in recuperacion.consultas)
+    assert not any("FROM public.fragmentos" in consulta for consulta in recuperacion.consultas)
+
+
+def test_un_fragmento_ajeno_anula_toda_la_respuesta(
+    recuperacion: EstadoRecuperacion,
+) -> None:
+    recuperacion.inyectar_ajeno = True
+    with pytest.raises(RecuperacionError, match="otra empresa"):
+        buscar(1, PREGUNTA_VACACIONES)
+
+
+def test_la_instrumentacion_delimita_solo_etapas_ejecutadas(
+    recuperacion: EstadoRecuperacion,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """El contrato se comprueba antes del embedding y no se inventan etapas posteriores."""
+    import time
+
+    from src.instrumentacion import ETAPAS, RegistroEtapas
+
+    monkeypatch.setattr("src.retrieval.generate_embedding", _embedding_tras_contrato(recuperacion))
+    registro = RegistroEtapas()
+    inicio = time.perf_counter()
+    resultados = buscar(1, PREGUNTA_VACACIONES, registro=registro)
+    pipeline = registro.cerrar(time.perf_counter() - inicio)
+
+    assert resultados
+    assert [etapa.nombre for etapa in pipeline.etapas] == list(ETAPAS)
+    assert [etapa.ejecutada for etapa in pipeline.etapas] == [True, True, True, False, False, False]
+    assert all(etapa.duracion_s is not None and etapa.duracion_s >= 0 for etapa in pipeline.etapas[:3])
+    assert all(etapa.duracion_s is None for etapa in pipeline.etapas[3:])
+    assert pipeline.duracion_etapas_s == sum(etapa.duracion_s for etapa in pipeline.etapas[:3])
+    assert pipeline.duracion_total_s >= pipeline.duracion_etapas_s
+    assert recuperacion.embeddings == 1
+
+
+def _embedding_tras_contrato(recuperacion: EstadoRecuperacion):
+    import numpy as np
+
+    def embedding(texto: str):
+        assert any("contrato_vectorial" in consulta for consulta in recuperacion.consultas)
+        assert not any("FROM public.fragmentos" in consulta for consulta in recuperacion.consultas)
+        recuperacion.embeddings += 1
+        assert isinstance(texto, str) and texto.strip()
+        base = np.full(384, 0.1, dtype=np.float32)
+        return (base / np.linalg.norm(base)).astype(np.float32)
+
+    return embedding
+
+
+def test_rechaza_un_rol_distinto_del_solicitado(
+    recuperacion: EstadoRecuperacion,
+) -> None:
+    recuperacion.rol_forzado = "rag_admin"
+    with pytest.raises(RecuperacionError, match="rol de la empresa"):
+        buscar(1, PREGUNTA_VACACIONES)
+    assert not any("FROM public.fragmentos" in consulta for consulta in recuperacion.consultas)
