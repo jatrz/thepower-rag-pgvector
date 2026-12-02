@@ -26,6 +26,32 @@
     return lista;
   }
 
+  function duracionNodo(entrada, nombre) {
+    const nodos = entrada.traza && Array.isArray(entrada.traza.nodos) ? entrada.traza.nodos : [];
+    const hallado = nodos.find(function (nodo) { return nodo.nombre === nombre && typeof nodo.duracion_s === "number"; });
+    return hallado ? hallado.duracion_s : null;
+  }
+
+  function tiemposSeparados(entrada) {
+    const tiempos = entrada.traza && entrada.traza.tiempos_recuperacion;
+    const filas = [];
+    if (tiempos && typeof tiempos.embedding_pregunta === "number") {
+      filas.push(["Embedding de consulta", nucleo.formatearDuracion(tiempos.embedding_pregunta)]);
+    }
+    if (tiempos && typeof tiempos.recuperacion_postgresql === "number") {
+      filas.push(["Recuperación SQL", nucleo.formatearDuracion(tiempos.recuperacion_postgresql)]);
+    }
+    const reranking = duracionNodo(entrada, "reranking");
+    if (reranking !== null) {
+      filas.push(["Reranking", nucleo.formatearDuracion(reranking)]);
+    }
+    const generar = duracionNodo(entrada, "generar");
+    if (generar !== null) {
+      filas.push(["Generación", nucleo.formatearDuracion(generar)]);
+    }
+    return filas;
+  }
+
   function evidencias(entrada, acciones) {
     const seccion = nucleo.crear("section", "evidencias");
     const citas = contratos.clasificarCitas(entrada);
@@ -36,7 +62,7 @@
       ["Fragmentos ajenos", entrada.ajenos],
       ["Top-K utilizado", entrada.topK],
       ["Duración", nucleo.formatearDuracion(entrada.duracion)]
-    ].forEach(function (par) {
+    ].concat(tiemposSeparados(entrada)).forEach(function (par) {
       const dato = nucleo.crear("div", "dato");
       dato.append(nucleo.crear("span", "", par[0]), nucleo.crear("strong", "", String(par[1])));
       cifras.append(dato);
@@ -212,6 +238,9 @@
     });
     const descripcion = nucleo.crear("p", "nota descripcion-topk", "");
     function textoMotor(motor) {
+      if (motor === "crag" && estado.reranking === true) {
+        return "Corrective RAG recupera 10 candidatos, reordena con un CrossEncoder local y evalúa los 4 seleccionados. Desactivado por defecto.";
+      }
       if (motor === "crag") {
         return "Corrective RAG recupera los 4 fragmentos más similares, evalúa su relevancia y puede reescribir la consulta y buscar fuera antes de generar.";
       }
@@ -219,14 +248,26 @@
     }
     function actualizarMotor() {
       descripcion.textContent = textoMotor(estado.motor);
+      controlReranking.hidden = estado.motor !== "crag";
+      casilla.disabled = estado.motor !== "crag";
     }
     selectorMotor.addEventListener("change", function () {
       estado.motor = selectorMotor.value;
       estado.topK = 4;
       actualizarMotor();
     });
-    actualizarMotor();
     motor.append(nucleo.crear("span", "control-etiqueta", "Sistema"), selectorMotor);
+    const controlReranking = nucleo.crear("label", "control-reranking");
+    const casilla = document.createElement("input");
+    casilla.type = "checkbox";
+    casilla.checked = estado.reranking === true;
+    casilla.setAttribute("aria-label", "Activar reranking en Corrective RAG");
+    casilla.addEventListener("change", function () {
+      estado.reranking = casilla.checked === true;
+      actualizarMotor();
+    });
+    controlReranking.append(casilla, document.createTextNode(" Reranking"));
+    actualizarMotor();
     const topk = nucleo.crear("div", "control-topk");
     const ayuda = nucleo.crear("span", "ayuda-topk");
     const info = nucleo.crear("button", "boton-icono ayuda-boton");
@@ -244,7 +285,7 @@
     const nueva = nucleo.crear("button", "secundario", "Nueva conversación");
     nueva.type = "button";
     const linea = nucleo.crear("div", "controles-linea");
-    linea.append(motor, topk, nueva);
+    linea.append(motor, controlReranking, topk, nueva);
     controles.append(linea, descripcion);
     const columna = nucleo.crear("div", "chat-principal");
     const conversacion = nucleo.crear("div", "conversacion");
@@ -407,7 +448,13 @@
         const datos = await nucleo.solicitar("/api/consulta", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ empresa_id: empresaId, pregunta: pregunta, top_k: 4, motor: estado.motor || "crag" })
+        body: JSON.stringify({
+          empresa_id: empresaId,
+          pregunta: pregunta,
+          top_k: 4,
+          motor: estado.motor || "crag",
+          reranking: estado.motor === "crag" && estado.reranking === true
+        })
         }, control.signal);
         if (!nucleo.vigente(estado, marca, empresaId)) {
           return;

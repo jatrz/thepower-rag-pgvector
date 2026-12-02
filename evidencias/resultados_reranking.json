@@ -1,0 +1,1591 @@
+{
+  "estado": "persistida",
+  "version_referencia": "2026-12-01.eventhub.recuperacion-v31",
+  "empresa_id": 1,
+  "modo_ejecucion": "secuencial",
+  "repeticiones_calientes": 3,
+  "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "dispositivo": "cpu",
+  "llamadas_gemini": 0,
+  "llamadas_tavily": 0,
+  "revision_semantica": "asistida_no_independiente",
+  "aviso": "Los juicios se fijaron por inspección local del corpus antes de ejecutar el CrossEncoder. No se modifican después de ver puntuaciones.",
+  "resumen": {
+    "coseno": {
+      "precision_4": 0.5416666666666666,
+      "recall_4": 0.7222222222222222,
+      "mrr_4": 1.0,
+      "ndcg_4": 0.7874350731698087
+    },
+    "reranking": {
+      "precision_4": 0.5,
+      "recall_4": 0.6166666666666667,
+      "mrr_4": 0.9166666666666666,
+      "ndcg_4": 0.7050346916273739
+    },
+    "recall_10_medio": 0.8888888888888888
+  },
+  "casos": [
+    {
+      "id": "eh-01",
+      "pregunta": "¿En qué plazo puede solicitarse la devolución de una entrada de EventHub, qué importe se descuenta y con cuánta antelación puede cambiarse la fecha?",
+      "relevantes": [
+        {
+          "documento_id": "eh-politicas",
+          "numero": 2,
+          "chunk_id": "5f95ec50523fe9afe14188b9774af22542065f55eb41837d850d9cc5d2bbfa26",
+          "grado": 2,
+          "justificacion": "Contiene el plazo de 7 días y el descuento de 2 EUR."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 5,
+          "chunk_id": "35c8836bd936b62f9e89a34f4f2c4aadb1cd5a180799e071b089fd6741a6246b",
+          "grado": 2,
+          "justificacion": "Contiene el cambio de fecha hasta 72 horas antes."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 3,
+          "chunk_id": "83dc5eaf1c85aa9edf9c08cadd9e57c42f07e8712ef58a06ee4188fad1ac51c5",
+          "grado": 1,
+          "justificacion": "Aporta parte de la política, pero no todos los hechos necesarios."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 4,
+          "chunk_id": "579282791ee4684e79b094054a832016e05e972ffba30827650bfbcf00a4dff7",
+          "grado": 1,
+          "justificacion": "Aporta contexto parcial de la política de cambios."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 6,
+          "chunk_id": "eb20fb7209914c869b4850c0dcedb8a93af4b48f2a78e6ddbe1a3892274c6e67",
+          "grado": 1,
+          "justificacion": "Menciona condiciones relacionadas, sin el conjunto completo de hechos."
+        }
+      ],
+      "metricas": {
+        "coseno": {
+          "precision_4": 0.5,
+          "recall_4": 0.4,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.8401851084845681
+        },
+        "reranking": {
+          "precision_4": 0.5,
+          "recall_4": 0.4,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.6234997966086261
+        }
+      },
+      "recall_10": 1.0,
+      "repeticiones": [
+        {
+          "embedding_s": 0.03490349400090054,
+          "postgresql_s": 0.016651376001391327,
+          "busqueda_total_s": 0.08406740800273838,
+          "inferencia_s": 0.5860655230026168,
+          "orden_coseno": [
+            "eh-politicas:2",
+            "eh-politicas:5",
+            "eh-politicas:9",
+            "eh-politicas:7",
+            "eh-politicas:3",
+            "eh-politicas:8",
+            "eh-politicas:4",
+            "eh-politicas:6",
+            "eh-acceso-nominativo:2",
+            "eh-faq:1"
+          ],
+          "orden_reranking": [
+            "eh-politicas:2",
+            "eh-politicas:3",
+            "eh-politicas:9",
+            "eh-politicas:7",
+            "eh-faq:1",
+            "eh-politicas:5",
+            "eh-politicas:6",
+            "eh-politicas:4",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:8"
+          ]
+        },
+        {
+          "embedding_s": 0.03484895599831361,
+          "postgresql_s": 0.006843210001534317,
+          "busqueda_total_s": 0.06574143800025922,
+          "inferencia_s": 0.49552054399828194,
+          "orden_coseno": [
+            "eh-politicas:2",
+            "eh-politicas:5",
+            "eh-politicas:9",
+            "eh-politicas:7",
+            "eh-politicas:3",
+            "eh-politicas:8",
+            "eh-politicas:4",
+            "eh-politicas:6",
+            "eh-acceso-nominativo:2",
+            "eh-faq:1"
+          ],
+          "orden_reranking": [
+            "eh-politicas:2",
+            "eh-politicas:3",
+            "eh-politicas:9",
+            "eh-politicas:7",
+            "eh-faq:1",
+            "eh-politicas:5",
+            "eh-politicas:6",
+            "eh-politicas:4",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:8"
+          ]
+        },
+        {
+          "embedding_s": 0.0379925560009724,
+          "postgresql_s": 0.007202456999948481,
+          "busqueda_total_s": 0.07497659100044984,
+          "inferencia_s": 0.5176968320010928,
+          "orden_coseno": [
+            "eh-politicas:2",
+            "eh-politicas:5",
+            "eh-politicas:9",
+            "eh-politicas:7",
+            "eh-politicas:3",
+            "eh-politicas:8",
+            "eh-politicas:4",
+            "eh-politicas:6",
+            "eh-acceso-nominativo:2",
+            "eh-faq:1"
+          ],
+          "orden_reranking": [
+            "eh-politicas:2",
+            "eh-politicas:3",
+            "eh-politicas:9",
+            "eh-politicas:7",
+            "eh-faq:1",
+            "eh-politicas:5",
+            "eh-politicas:6",
+            "eh-politicas:4",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:8"
+          ]
+        }
+      ],
+      "ranking": {
+        "solicitado": true,
+        "ejecutado": true,
+        "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+        "candidatos": 10,
+        "seleccionados_n": 4,
+        "duracion_inferencia_s": 0.5860655230026168,
+        "fragmentos": [
+          {
+            "documento_id": "eh-politicas",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 1,
+            "posicion_reranking": 1,
+            "similitud": 0.8460882397837511,
+            "puntuacion_reranking": 6.535091400146484,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 5,
+            "posicion_reranking": 2,
+            "similitud": 0.7242294549942017,
+            "puntuacion_reranking": 4.216421604156494,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 9,
+            "empresa_id": 1,
+            "posicion_original": 3,
+            "posicion_reranking": 3,
+            "similitud": 0.7890228754864423,
+            "puntuacion_reranking": 3.130594491958618,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 7,
+            "empresa_id": 1,
+            "posicion_original": 4,
+            "posicion_reranking": 4,
+            "similitud": 0.7872178554534912,
+            "puntuacion_reranking": 0.23554103076457977,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-faq",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 10,
+            "posicion_reranking": 5,
+            "similitud": 0.6481858491897583,
+            "puntuacion_reranking": -0.9725242853164673,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 5,
+            "empresa_id": 1,
+            "posicion_original": 2,
+            "posicion_reranking": 6,
+            "similitud": 0.8128653168678284,
+            "puntuacion_reranking": -1.170375108718872,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 6,
+            "empresa_id": 1,
+            "posicion_original": 8,
+            "posicion_reranking": 7,
+            "similitud": 0.6555224061012268,
+            "puntuacion_reranking": -3.1387505531311035,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 7,
+            "posicion_reranking": 8,
+            "similitud": 0.6809445822520432,
+            "puntuacion_reranking": -3.868812322616577,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-acceso-nominativo",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 9,
+            "posicion_reranking": 9,
+            "similitud": 0.6542494297027588,
+            "puntuacion_reranking": -5.924759387969971,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 8,
+            "empresa_id": 1,
+            "posicion_original": 6,
+            "posicion_reranking": 10,
+            "similitud": 0.7037316560745239,
+            "puntuacion_reranking": -7.031744003295898,
+            "seleccionado": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "eh-02",
+      "pregunta": "¿Cuál es el horario de acceso del recinto simulado Marina EventHub y qué longitud máxima tienen los palos de selfie prohibidos?",
+      "relevantes": [
+        {
+          "documento_id": "eh-guia-marina",
+          "numero": 3,
+          "chunk_id": "77e48478a56dfb38ff02cf443d173b290bb1d529d4f86abcd7a10208927a9305",
+          "grado": 2,
+          "justificacion": "Fija el acceso de 17:30 a 23:40."
+        },
+        {
+          "documento_id": "eh-guia-marina",
+          "numero": 4,
+          "chunk_id": "a70b8f25e01c352fb238b5da43b7047970dadf253352a4ad1a37831973321dbb",
+          "grado": 2,
+          "justificacion": "Prohíbe palos de selfie de más de 30 cm."
+        }
+      ],
+      "metricas": {
+        "coseno": {
+          "precision_4": 0.5,
+          "recall_4": 1.0,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.8772153153380493
+        },
+        "reranking": {
+          "precision_4": 0.5,
+          "recall_4": 1.0,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.8772153153380493
+        }
+      },
+      "recall_10": 1.0,
+      "repeticiones": [
+        {
+          "embedding_s": 0.15751559999989695,
+          "postgresql_s": 0.008459668002615217,
+          "busqueda_total_s": 0.19875728199986042,
+          "inferencia_s": 0.4082255350003834,
+          "orden_coseno": [
+            "eh-guia-marina:4",
+            "eh-guia-marina:1",
+            "eh-festival-electro-beach:3",
+            "eh-guia-marina:3",
+            "eh-guia-marina:2",
+            "eh-guia-ribera:3",
+            "eh-guia-palau:3",
+            "eh-catalogo:2",
+            "eh-festival-jazz-atardecer:2",
+            "eh-guia-palau:4"
+          ],
+          "orden_reranking": [
+            "eh-guia-marina:4",
+            "eh-festival-electro-beach:3",
+            "eh-guia-marina:1",
+            "eh-guia-marina:3",
+            "eh-guia-ribera:3",
+            "eh-guia-marina:2",
+            "eh-guia-palau:3",
+            "eh-festival-jazz-atardecer:2",
+            "eh-catalogo:2",
+            "eh-guia-palau:4"
+          ]
+        },
+        {
+          "embedding_s": 0.0446335699998599,
+          "postgresql_s": 0.00782242900095298,
+          "busqueda_total_s": 0.07971532399824355,
+          "inferencia_s": 0.4407019229984144,
+          "orden_coseno": [
+            "eh-guia-marina:4",
+            "eh-guia-marina:1",
+            "eh-festival-electro-beach:3",
+            "eh-guia-marina:3",
+            "eh-guia-marina:2",
+            "eh-guia-ribera:3",
+            "eh-guia-palau:3",
+            "eh-catalogo:2",
+            "eh-festival-jazz-atardecer:2",
+            "eh-guia-palau:4"
+          ],
+          "orden_reranking": [
+            "eh-guia-marina:4",
+            "eh-festival-electro-beach:3",
+            "eh-guia-marina:1",
+            "eh-guia-marina:3",
+            "eh-guia-ribera:3",
+            "eh-guia-marina:2",
+            "eh-guia-palau:3",
+            "eh-festival-jazz-atardecer:2",
+            "eh-catalogo:2",
+            "eh-guia-palau:4"
+          ]
+        },
+        {
+          "embedding_s": 0.05545600300320075,
+          "postgresql_s": 0.007405005999316927,
+          "busqueda_total_s": 0.09562766599992756,
+          "inferencia_s": 0.33848250300070504,
+          "orden_coseno": [
+            "eh-guia-marina:4",
+            "eh-guia-marina:1",
+            "eh-festival-electro-beach:3",
+            "eh-guia-marina:3",
+            "eh-guia-marina:2",
+            "eh-guia-ribera:3",
+            "eh-guia-palau:3",
+            "eh-catalogo:2",
+            "eh-festival-jazz-atardecer:2",
+            "eh-guia-palau:4"
+          ],
+          "orden_reranking": [
+            "eh-guia-marina:4",
+            "eh-festival-electro-beach:3",
+            "eh-guia-marina:1",
+            "eh-guia-marina:3",
+            "eh-guia-ribera:3",
+            "eh-guia-marina:2",
+            "eh-guia-palau:3",
+            "eh-festival-jazz-atardecer:2",
+            "eh-catalogo:2",
+            "eh-guia-palau:4"
+          ]
+        }
+      ],
+      "ranking": {
+        "solicitado": true,
+        "ejecutado": true,
+        "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+        "candidatos": 10,
+        "seleccionados_n": 4,
+        "duracion_inferencia_s": 0.4082255350003834,
+        "fragmentos": [
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 1,
+            "posicion_reranking": 1,
+            "similitud": 0.7109014987945557,
+            "puntuacion_reranking": 5.182899475097656,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-festival-electro-beach",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 3,
+            "posicion_reranking": 2,
+            "similitud": 0.6357698440551758,
+            "puntuacion_reranking": -2.081143856048584,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 2,
+            "posicion_reranking": 3,
+            "similitud": 0.6765633821487427,
+            "puntuacion_reranking": -2.872102975845337,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 4,
+            "posicion_reranking": 4,
+            "similitud": 0.6244183406580495,
+            "puntuacion_reranking": -3.3008718490600586,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-ribera",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 6,
+            "posicion_reranking": 5,
+            "similitud": 0.6186207901609426,
+            "puntuacion_reranking": -3.895346164703369,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 5,
+            "posicion_reranking": 6,
+            "similitud": 0.6213486790657043,
+            "puntuacion_reranking": -4.1049909591674805,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 7,
+            "posicion_reranking": 7,
+            "similitud": 0.5835762023925781,
+            "puntuacion_reranking": -4.396949768066406,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-festival-jazz-atardecer",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 9,
+            "posicion_reranking": 8,
+            "similitud": 0.517424464225769,
+            "puntuacion_reranking": -4.630130767822266,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-catalogo",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 8,
+            "posicion_reranking": 9,
+            "similitud": 0.547190579604542,
+            "puntuacion_reranking": -7.395759105682373,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 10,
+            "posicion_reranking": 10,
+            "similitud": 0.5098347815822002,
+            "puntuacion_reranking": -8.721016883850098,
+            "seleccionado": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "eh-03",
+      "pregunta": "¿Cuál es el último acceso de la sala simulada Palau EventHub y del escenario simulado Ribera EventHub?",
+      "relevantes": [
+        {
+          "documento_id": "eh-guia-palau",
+          "numero": 3,
+          "chunk_id": "d18d6c7309d7d7d944da2f2a41239a443e8a351d2c95e39ee7d3596f2569ad0f",
+          "grado": 2,
+          "justificacion": "Indica que las taquillas de Palau cierran a las 20:30. El texto no dice literalmente último acceso."
+        },
+        {
+          "documento_id": "eh-guia-ribera",
+          "numero": 3,
+          "chunk_id": "abdb06f17e1707031bca668239ea477c2004a72a2f4638fdb7d99c73ca8fd826",
+          "grado": 2,
+          "justificacion": "Indica el último acceso de Ribera a las 21:10."
+        }
+      ],
+      "metricas": {
+        "coseno": {
+          "precision_4": 0.5,
+          "recall_4": 1.0,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.8772153153380493
+        },
+        "reranking": {
+          "precision_4": 0.25,
+          "recall_4": 0.5,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.6131471927654584
+        }
+      },
+      "recall_10": 1.0,
+      "repeticiones": [
+        {
+          "embedding_s": 0.08517176099849166,
+          "postgresql_s": 0.011265359000390163,
+          "busqueda_total_s": 0.129093837000255,
+          "inferencia_s": 0.5407164939970244,
+          "orden_coseno": [
+            "eh-guia-palau:3",
+            "eh-guia-palau:1",
+            "eh-guia-palau:2",
+            "eh-guia-ribera:3",
+            "eh-guia-ribera:2",
+            "eh-guia-ribera:1",
+            "eh-guia-palau:4",
+            "eh-catalogo:5",
+            "eh-guia-marina:2",
+            "eh-bonos:2"
+          ],
+          "orden_reranking": [
+            "eh-guia-ribera:3",
+            "eh-guia-ribera:1",
+            "eh-guia-palau:1",
+            "eh-guia-palau:2",
+            "eh-guia-marina:2",
+            "eh-guia-palau:3",
+            "eh-guia-ribera:2",
+            "eh-bonos:2",
+            "eh-catalogo:5",
+            "eh-guia-palau:4"
+          ]
+        },
+        {
+          "embedding_s": 0.035770828999375226,
+          "postgresql_s": 0.0059552870006882586,
+          "busqueda_total_s": 0.07240258299862035,
+          "inferencia_s": 0.33307266799965873,
+          "orden_coseno": [
+            "eh-guia-palau:3",
+            "eh-guia-palau:1",
+            "eh-guia-palau:2",
+            "eh-guia-ribera:3",
+            "eh-guia-ribera:2",
+            "eh-guia-ribera:1",
+            "eh-guia-palau:4",
+            "eh-catalogo:5",
+            "eh-guia-marina:2",
+            "eh-bonos:2"
+          ],
+          "orden_reranking": [
+            "eh-guia-ribera:3",
+            "eh-guia-ribera:1",
+            "eh-guia-palau:1",
+            "eh-guia-palau:2",
+            "eh-guia-marina:2",
+            "eh-guia-palau:3",
+            "eh-guia-ribera:2",
+            "eh-bonos:2",
+            "eh-catalogo:5",
+            "eh-guia-palau:4"
+          ]
+        },
+        {
+          "embedding_s": 0.029571761999250157,
+          "postgresql_s": 0.014067930998862721,
+          "busqueda_total_s": 0.06833086700135027,
+          "inferencia_s": 0.3539118930020777,
+          "orden_coseno": [
+            "eh-guia-palau:3",
+            "eh-guia-palau:1",
+            "eh-guia-palau:2",
+            "eh-guia-ribera:3",
+            "eh-guia-ribera:2",
+            "eh-guia-ribera:1",
+            "eh-guia-palau:4",
+            "eh-catalogo:5",
+            "eh-guia-marina:2",
+            "eh-bonos:2"
+          ],
+          "orden_reranking": [
+            "eh-guia-ribera:3",
+            "eh-guia-ribera:1",
+            "eh-guia-palau:1",
+            "eh-guia-palau:2",
+            "eh-guia-marina:2",
+            "eh-guia-palau:3",
+            "eh-guia-ribera:2",
+            "eh-bonos:2",
+            "eh-catalogo:5",
+            "eh-guia-palau:4"
+          ]
+        }
+      ],
+      "ranking": {
+        "solicitado": true,
+        "ejecutado": true,
+        "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+        "candidatos": 10,
+        "seleccionados_n": 4,
+        "duracion_inferencia_s": 0.5407164939970244,
+        "fragmentos": [
+          {
+            "documento_id": "eh-guia-ribera",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 4,
+            "posicion_reranking": 1,
+            "similitud": 0.6721718115908999,
+            "puntuacion_reranking": 2.1367340087890625,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-ribera",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 6,
+            "posicion_reranking": 2,
+            "similitud": 0.6556520462036133,
+            "puntuacion_reranking": 1.8264243602752686,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 2,
+            "posicion_reranking": 3,
+            "similitud": 0.7351537942886353,
+            "puntuacion_reranking": 1.3885226249694824,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 3,
+            "posicion_reranking": 4,
+            "similitud": 0.7076385828148899,
+            "puntuacion_reranking": -1.2011245489120483,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 9,
+            "posicion_reranking": 5,
+            "similitud": 0.635312557220459,
+            "puntuacion_reranking": -1.232499122619629,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 1,
+            "posicion_reranking": 6,
+            "similitud": 0.7742542028427124,
+            "puntuacion_reranking": -1.2897253036499023,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-ribera",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 5,
+            "posicion_reranking": 7,
+            "similitud": 0.6667237877845764,
+            "puntuacion_reranking": -2.61395263671875,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-bonos",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 10,
+            "posicion_reranking": 8,
+            "similitud": 0.6124297380447388,
+            "puntuacion_reranking": -4.55494499206543,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-catalogo",
+            "numero": 5,
+            "empresa_id": 1,
+            "posicion_original": 8,
+            "posicion_reranking": 9,
+            "similitud": 0.6394320726394653,
+            "puntuacion_reranking": -6.38994026184082,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 7,
+            "posicion_reranking": 10,
+            "similitud": 0.649468620105643,
+            "puntuacion_reranking": -7.124331474304199,
+            "seleccionado": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "eh-04",
+      "pregunta": "¿Cuál es el precio de la entrada general de Electro Beach Festival, qué edad mínima exige y hasta qué hora se permite la reentrada?",
+      "relevantes": [
+        {
+          "documento_id": "eh-catalogo",
+          "numero": 4,
+          "chunk_id": "b93928ce01b4da6976e3184937c89b27e1c4ca44ab5c682bef6bfc6764891dc2",
+          "grado": 2,
+          "justificacion": "Contiene el precio general de 55.0."
+        },
+        {
+          "documento_id": "eh-festival-electro-beach",
+          "numero": 2,
+          "chunk_id": "4784ef8a411568547f5b5af856d78973815fe0a6b81617edc29820ce33bd5f1c",
+          "grado": 2,
+          "justificacion": "Exige no admitir a menores de 16 años."
+        },
+        {
+          "documento_id": "eh-festival-electro-beach",
+          "numero": 3,
+          "chunk_id": "4c46b64a104c8ecb708e66b88a62ea28578e74e1133b69b6cae731a81e40b1d9",
+          "grado": 2,
+          "justificacion": "Permite la reentrada hasta las 22:00."
+        }
+      ],
+      "metricas": {
+        "coseno": {
+          "precision_4": 0.75,
+          "recall_4": 1.0,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.9060254355346824
+        },
+        "reranking": {
+          "precision_4": 0.5,
+          "recall_4": 0.6666666666666666,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.7653606369886218
+        }
+      },
+      "recall_10": 1.0,
+      "repeticiones": [
+        {
+          "embedding_s": 0.05050468600165914,
+          "postgresql_s": 0.005847006999829318,
+          "busqueda_total_s": 0.08264726400011568,
+          "inferencia_s": 0.543609069998638,
+          "orden_coseno": [
+            "eh-festival-electro-beach:2",
+            "eh-festival-electro-beach:1",
+            "eh-festival-electro-beach:3",
+            "eh-catalogo:4",
+            "eh-politicas:7",
+            "eh-guia-marina:3",
+            "eh-catalogo:2",
+            "eh-festival-electro-beach:4",
+            "eh-politicas:5",
+            "eh-guia-ribera:3"
+          ],
+          "orden_reranking": [
+            "eh-catalogo:4",
+            "eh-festival-electro-beach:2",
+            "eh-festival-electro-beach:1",
+            "eh-politicas:5",
+            "eh-festival-electro-beach:3",
+            "eh-politicas:7",
+            "eh-guia-marina:3",
+            "eh-guia-ribera:3",
+            "eh-catalogo:2",
+            "eh-festival-electro-beach:4"
+          ]
+        },
+        {
+          "embedding_s": 0.04052231200330425,
+          "postgresql_s": 0.007145118997868849,
+          "busqueda_total_s": 0.07899298399934196,
+          "inferencia_s": 0.41626164699846413,
+          "orden_coseno": [
+            "eh-festival-electro-beach:2",
+            "eh-festival-electro-beach:1",
+            "eh-festival-electro-beach:3",
+            "eh-catalogo:4",
+            "eh-politicas:7",
+            "eh-guia-marina:3",
+            "eh-catalogo:2",
+            "eh-festival-electro-beach:4",
+            "eh-politicas:5",
+            "eh-guia-ribera:3"
+          ],
+          "orden_reranking": [
+            "eh-catalogo:4",
+            "eh-festival-electro-beach:2",
+            "eh-festival-electro-beach:1",
+            "eh-politicas:5",
+            "eh-festival-electro-beach:3",
+            "eh-politicas:7",
+            "eh-guia-marina:3",
+            "eh-guia-ribera:3",
+            "eh-catalogo:2",
+            "eh-festival-electro-beach:4"
+          ]
+        },
+        {
+          "embedding_s": 0.17362292100006016,
+          "postgresql_s": 0.015013298998383107,
+          "busqueda_total_s": 0.26354933099719347,
+          "inferencia_s": 0.7735594840014528,
+          "orden_coseno": [
+            "eh-festival-electro-beach:2",
+            "eh-festival-electro-beach:1",
+            "eh-festival-electro-beach:3",
+            "eh-catalogo:4",
+            "eh-politicas:7",
+            "eh-guia-marina:3",
+            "eh-catalogo:2",
+            "eh-festival-electro-beach:4",
+            "eh-politicas:5",
+            "eh-guia-ribera:3"
+          ],
+          "orden_reranking": [
+            "eh-catalogo:4",
+            "eh-festival-electro-beach:2",
+            "eh-festival-electro-beach:1",
+            "eh-politicas:5",
+            "eh-festival-electro-beach:3",
+            "eh-politicas:7",
+            "eh-guia-marina:3",
+            "eh-guia-ribera:3",
+            "eh-catalogo:2",
+            "eh-festival-electro-beach:4"
+          ]
+        }
+      ],
+      "ranking": {
+        "solicitado": true,
+        "ejecutado": true,
+        "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+        "candidatos": 10,
+        "seleccionados_n": 4,
+        "duracion_inferencia_s": 0.543609069998638,
+        "fragmentos": [
+          {
+            "documento_id": "eh-catalogo",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 4,
+            "posicion_reranking": 1,
+            "similitud": 0.6611420113188631,
+            "puntuacion_reranking": -1.1235829591751099,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-festival-electro-beach",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 1,
+            "posicion_reranking": 2,
+            "similitud": 0.7110727045259689,
+            "puntuacion_reranking": -2.9707000255584717,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-festival-electro-beach",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 2,
+            "posicion_reranking": 3,
+            "similitud": 0.7023857267843839,
+            "puntuacion_reranking": -3.324463367462158,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 5,
+            "empresa_id": 1,
+            "posicion_original": 9,
+            "posicion_reranking": 4,
+            "similitud": 0.43658192266768003,
+            "puntuacion_reranking": -3.4682328701019287,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-festival-electro-beach",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 3,
+            "posicion_reranking": 5,
+            "similitud": 0.6761522494599896,
+            "puntuacion_reranking": -3.564887523651123,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 7,
+            "empresa_id": 1,
+            "posicion_original": 5,
+            "posicion_reranking": 6,
+            "similitud": 0.48768331073770876,
+            "puntuacion_reranking": -3.656606674194336,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 6,
+            "posicion_reranking": 7,
+            "similitud": 0.4833294009170135,
+            "puntuacion_reranking": -4.151484966278076,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-ribera",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 10,
+            "posicion_reranking": 8,
+            "similitud": 0.4279190088438103,
+            "puntuacion_reranking": -6.83010721206665,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-catalogo",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 7,
+            "posicion_reranking": 9,
+            "similitud": 0.4715875212777427,
+            "puntuacion_reranking": -6.833524703979492,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-festival-electro-beach",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 8,
+            "posicion_reranking": 10,
+            "similitud": 0.43998755335770734,
+            "puntuacion_reranking": -9.852655410766602,
+            "seleccionado": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "eh-05",
+      "pregunta": "Si un pedido ya está reembolsado, ¿admite un segundo reembolso o la reemisión del bono simulado, y cuánto dura ese bono?",
+      "relevantes": [
+        {
+          "documento_id": "eh-faq",
+          "numero": 3,
+          "chunk_id": "bb11234dba4d5d988592b02db2063ee6ff5c02bb40b0acf63512d2d2ca98d87c",
+          "grado": 2,
+          "justificacion": "Niega un segundo reembolso."
+        },
+        {
+          "documento_id": "eh-bonos",
+          "numero": 1,
+          "chunk_id": "0571f97bcf017126bc46f02fb1d7017cbcc3a1de18215e035bda99c6fb3f8281",
+          "grado": 2,
+          "justificacion": "Fija la caducidad del bono a 180 días."
+        },
+        {
+          "documento_id": "eh-bonos",
+          "numero": 2,
+          "chunk_id": "0e6a6e03f2fde7f6640875b8729081175437473925d0f68e2c4d2f798037d354",
+          "grado": 2,
+          "justificacion": "Impide la reemisión del bono."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 8,
+          "chunk_id": "e444205f289ec9c85dd0b6d5b9eca41e66acb3e295da20da265ed046100f9460",
+          "grado": 2,
+          "justificacion": "Repite el hecho del segundo reembolso. No estaba entre las referencias originales del Golden Set."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 7,
+          "chunk_id": "1934c0640c51c02ec543e1fb7089bc2942428925773a88b36896cd978ab7ccad",
+          "grado": 1,
+          "justificacion": "Solapa el hecho de forma truncada y no basta por sí solo."
+        }
+      ],
+      "metricas": {
+        "coseno": {
+          "precision_4": 0.75,
+          "recall_4": 0.6,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.6676708712350625
+        },
+        "reranking": {
+          "precision_4": 1.0,
+          "recall_4": 0.8,
+          "mrr_4": 1.0,
+          "ndcg_4": 1.0
+        }
+      },
+      "recall_10": 1.0,
+      "repeticiones": [
+        {
+          "embedding_s": 0.04390411499844049,
+          "postgresql_s": 0.0077461340006266255,
+          "busqueda_total_s": 0.08029835100023774,
+          "inferencia_s": 0.5711742550010968,
+          "orden_coseno": [
+            "eh-bonos:1",
+            "eh-politicas:7",
+            "eh-politicas:8",
+            "eh-politicas:3",
+            "eh-bonos:2",
+            "eh-politicas:2",
+            "eh-politicas:6",
+            "eh-faq:3",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:5"
+          ],
+          "orden_reranking": [
+            "eh-politicas:8",
+            "eh-bonos:1",
+            "eh-faq:3",
+            "eh-bonos:2",
+            "eh-politicas:7",
+            "eh-politicas:3",
+            "eh-politicas:2",
+            "eh-politicas:5",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:6"
+          ]
+        },
+        {
+          "embedding_s": 0.03689115499946638,
+          "postgresql_s": 0.0063101640007516835,
+          "busqueda_total_s": 0.06973866599946632,
+          "inferencia_s": 0.49529398799859337,
+          "orden_coseno": [
+            "eh-bonos:1",
+            "eh-politicas:7",
+            "eh-politicas:8",
+            "eh-politicas:3",
+            "eh-bonos:2",
+            "eh-politicas:2",
+            "eh-politicas:6",
+            "eh-faq:3",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:5"
+          ],
+          "orden_reranking": [
+            "eh-politicas:8",
+            "eh-bonos:1",
+            "eh-faq:3",
+            "eh-bonos:2",
+            "eh-politicas:7",
+            "eh-politicas:3",
+            "eh-politicas:2",
+            "eh-politicas:5",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:6"
+          ]
+        },
+        {
+          "embedding_s": 0.04511475000253995,
+          "postgresql_s": 0.00650800400035223,
+          "busqueda_total_s": 0.09217631299907225,
+          "inferencia_s": 0.7690032889986469,
+          "orden_coseno": [
+            "eh-bonos:1",
+            "eh-politicas:7",
+            "eh-politicas:8",
+            "eh-politicas:3",
+            "eh-bonos:2",
+            "eh-politicas:2",
+            "eh-politicas:6",
+            "eh-faq:3",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:5"
+          ],
+          "orden_reranking": [
+            "eh-politicas:8",
+            "eh-bonos:1",
+            "eh-faq:3",
+            "eh-bonos:2",
+            "eh-politicas:7",
+            "eh-politicas:3",
+            "eh-politicas:2",
+            "eh-politicas:5",
+            "eh-acceso-nominativo:2",
+            "eh-politicas:6"
+          ]
+        }
+      ],
+      "ranking": {
+        "solicitado": true,
+        "ejecutado": true,
+        "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+        "candidatos": 10,
+        "seleccionados_n": 4,
+        "duracion_inferencia_s": 0.5711742550010968,
+        "fragmentos": [
+          {
+            "documento_id": "eh-politicas",
+            "numero": 8,
+            "empresa_id": 1,
+            "posicion_original": 3,
+            "posicion_reranking": 1,
+            "similitud": 0.42329326272010803,
+            "puntuacion_reranking": -0.4844048023223877,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-bonos",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 1,
+            "posicion_reranking": 2,
+            "similitud": 0.520212010151506,
+            "puntuacion_reranking": -0.9640961289405823,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-faq",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 8,
+            "posicion_reranking": 3,
+            "similitud": 0.29341951887069717,
+            "puntuacion_reranking": -1.900727391242981,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-bonos",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 5,
+            "posicion_reranking": 4,
+            "similitud": 0.33110547065734863,
+            "puntuacion_reranking": -2.1149184703826904,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 7,
+            "empresa_id": 1,
+            "posicion_original": 2,
+            "posicion_reranking": 5,
+            "similitud": 0.4290464520454407,
+            "puntuacion_reranking": -2.2212448120117188,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 4,
+            "posicion_reranking": 6,
+            "similitud": 0.41852515935897827,
+            "puntuacion_reranking": -3.5717225074768066,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 6,
+            "posicion_reranking": 7,
+            "similitud": 0.3231088326508509,
+            "puntuacion_reranking": -3.989417552947998,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 5,
+            "empresa_id": 1,
+            "posicion_original": 10,
+            "posicion_reranking": 8,
+            "similitud": 0.28091907501220703,
+            "puntuacion_reranking": -4.032726764678955,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-acceso-nominativo",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 9,
+            "posicion_reranking": 9,
+            "similitud": 0.290294349193573,
+            "puntuacion_reranking": -4.4314351081848145,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 6,
+            "empresa_id": 1,
+            "posicion_original": 7,
+            "posicion_reranking": 10,
+            "similitud": 0.30438074469566345,
+            "puntuacion_reranking": -8.239809036254883,
+            "seleccionado": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "eh-06",
+      "pregunta": "¿A qué hora abren las puertas del festival simulado Jazz del Atardecer y qué ocurre con un cambio de fecha cuando el torno EH-TORNO valida la entrada?",
+      "relevantes": [
+        {
+          "documento_id": "eh-festival-jazz-atardecer",
+          "numero": 2,
+          "chunk_id": "d1a41d874ce32d4e4b7cfe9abe53295aed8e366c76dfb73ebf2a41dc1b940d9d",
+          "grado": 2,
+          "justificacion": "Fija la apertura de puertas a las 19:40."
+        },
+        {
+          "documento_id": "eh-acceso-nominativo",
+          "numero": 2,
+          "chunk_id": "cf28d89b670f38be075425457630d20b76b84d71b31f1388fc0f27180561ab89",
+          "grado": 2,
+          "justificacion": "Cierra el cambio de fecha cuando EH-TORNO valida la entrada."
+        },
+        {
+          "documento_id": "eh-politicas",
+          "numero": 6,
+          "chunk_id": "eb20fb7209914c869b4850c0dcedb8a93af4b48f2a78e6ddbe1a3892274c6e67",
+          "grado": 1,
+          "justificacion": "Dice que una entrada validada no puede cambiarse, pero no menciona EH-TORNO."
+        }
+      ],
+      "metricas": {
+        "coseno": {
+          "precision_4": 0.25,
+          "recall_4": 0.3333333333333333,
+          "mrr_4": 1.0,
+          "ndcg_4": 0.5562983930884396
+        },
+        "reranking": {
+          "precision_4": 0.25,
+          "recall_4": 0.3333333333333333,
+          "mrr_4": 0.5,
+          "ndcg_4": 0.35098520806348704
+        }
+      },
+      "recall_10": 0.3333333333333333,
+      "repeticiones": [
+        {
+          "embedding_s": 0.07583445899945218,
+          "postgresql_s": 0.01590055199994822,
+          "busqueda_total_s": 0.1283375769999111,
+          "inferencia_s": 0.7313006000003952,
+          "orden_coseno": [
+            "eh-festival-jazz-atardecer:2",
+            "eh-festival-jazz-atardecer:4",
+            "eh-guia-marina:3",
+            "eh-festival-electro-beach:3",
+            "eh-festival-jazz-atardecer:1",
+            "eh-festival-jazz-atardecer:3",
+            "eh-guia-ribera:3",
+            "eh-catalogo:11",
+            "eh-guia-palau:3",
+            "eh-politicas:5"
+          ],
+          "orden_reranking": [
+            "eh-festival-electro-beach:3",
+            "eh-festival-jazz-atardecer:2",
+            "eh-guia-marina:3",
+            "eh-guia-palau:3",
+            "eh-politicas:5",
+            "eh-guia-ribera:3",
+            "eh-catalogo:11",
+            "eh-festival-jazz-atardecer:1",
+            "eh-festival-jazz-atardecer:4",
+            "eh-festival-jazz-atardecer:3"
+          ]
+        },
+        {
+          "embedding_s": 0.05503769400093006,
+          "postgresql_s": 0.023264629999175668,
+          "busqueda_total_s": 0.10893953499908093,
+          "inferencia_s": 0.9049466050018964,
+          "orden_coseno": [
+            "eh-festival-jazz-atardecer:2",
+            "eh-festival-jazz-atardecer:4",
+            "eh-guia-marina:3",
+            "eh-festival-electro-beach:3",
+            "eh-festival-jazz-atardecer:1",
+            "eh-festival-jazz-atardecer:3",
+            "eh-guia-ribera:3",
+            "eh-catalogo:11",
+            "eh-guia-palau:3",
+            "eh-politicas:5"
+          ],
+          "orden_reranking": [
+            "eh-festival-electro-beach:3",
+            "eh-festival-jazz-atardecer:2",
+            "eh-guia-marina:3",
+            "eh-guia-palau:3",
+            "eh-politicas:5",
+            "eh-guia-ribera:3",
+            "eh-catalogo:11",
+            "eh-festival-jazz-atardecer:1",
+            "eh-festival-jazz-atardecer:4",
+            "eh-festival-jazz-atardecer:3"
+          ]
+        },
+        {
+          "embedding_s": 0.053128802002902376,
+          "postgresql_s": 0.012060688000929076,
+          "busqueda_total_s": 0.09435165399918333,
+          "inferencia_s": 0.36423598600231344,
+          "orden_coseno": [
+            "eh-festival-jazz-atardecer:2",
+            "eh-festival-jazz-atardecer:4",
+            "eh-guia-marina:3",
+            "eh-festival-electro-beach:3",
+            "eh-festival-jazz-atardecer:1",
+            "eh-festival-jazz-atardecer:3",
+            "eh-guia-ribera:3",
+            "eh-catalogo:11",
+            "eh-guia-palau:3",
+            "eh-politicas:5"
+          ],
+          "orden_reranking": [
+            "eh-festival-electro-beach:3",
+            "eh-festival-jazz-atardecer:2",
+            "eh-guia-marina:3",
+            "eh-guia-palau:3",
+            "eh-politicas:5",
+            "eh-guia-ribera:3",
+            "eh-catalogo:11",
+            "eh-festival-jazz-atardecer:1",
+            "eh-festival-jazz-atardecer:4",
+            "eh-festival-jazz-atardecer:3"
+          ]
+        }
+      ],
+      "ranking": {
+        "solicitado": true,
+        "ejecutado": true,
+        "modelo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+        "candidatos": 10,
+        "seleccionados_n": 4,
+        "duracion_inferencia_s": 0.7313006000003952,
+        "fragmentos": [
+          {
+            "documento_id": "eh-festival-electro-beach",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 4,
+            "posicion_reranking": 1,
+            "similitud": 0.5950383543968201,
+            "puntuacion_reranking": 2.138486385345459,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-festival-jazz-atardecer",
+            "numero": 2,
+            "empresa_id": 1,
+            "posicion_original": 1,
+            "posicion_reranking": 2,
+            "similitud": 0.7759150862693787,
+            "puntuacion_reranking": 0.3715849816799164,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-marina",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 3,
+            "posicion_reranking": 3,
+            "similitud": 0.6191486943275526,
+            "puntuacion_reranking": -0.18697744607925415,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-guia-palau",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 9,
+            "posicion_reranking": 4,
+            "similitud": 0.5139715671539307,
+            "puntuacion_reranking": -1.9912060499191284,
+            "seleccionado": true
+          },
+          {
+            "documento_id": "eh-politicas",
+            "numero": 5,
+            "empresa_id": 1,
+            "posicion_original": 10,
+            "posicion_reranking": 5,
+            "similitud": 0.5078998804092407,
+            "puntuacion_reranking": -2.257457733154297,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-guia-ribera",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 7,
+            "posicion_reranking": 6,
+            "similitud": 0.5712958318767457,
+            "puntuacion_reranking": -2.6746654510498047,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-catalogo",
+            "numero": 11,
+            "empresa_id": 1,
+            "posicion_original": 8,
+            "posicion_reranking": 7,
+            "similitud": 0.5379236936569214,
+            "puntuacion_reranking": -6.07877779006958,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-festival-jazz-atardecer",
+            "numero": 1,
+            "empresa_id": 1,
+            "posicion_original": 5,
+            "posicion_reranking": 8,
+            "similitud": 0.5886366367340088,
+            "puntuacion_reranking": -6.139915943145752,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-festival-jazz-atardecer",
+            "numero": 4,
+            "empresa_id": 1,
+            "posicion_original": 2,
+            "posicion_reranking": 9,
+            "similitud": 0.6657450199127197,
+            "puntuacion_reranking": -6.993457317352295,
+            "seleccionado": false
+          },
+          {
+            "documento_id": "eh-festival-jazz-atardecer",
+            "numero": 3,
+            "empresa_id": 1,
+            "posicion_original": 6,
+            "posicion_reranking": 10,
+            "similitud": 0.5859483480453491,
+            "puntuacion_reranking": -7.236580848693848,
+            "seleccionado": false
+          }
+        ]
+      }
+    }
+  ],
+  "latencias": {
+    "embedding": {
+      "media_s": 0.060579190278278676,
+      "mediana_s": 0.044874160001199925,
+      "n": 18
+    },
+    "postgresql": {
+      "media_s": 0.010303795555753621,
+      "mediana_s": 0.0077842815007898025,
+      "n": 18
+    },
+    "inferencia_reranking": {
+      "media_s": 0.5324321577223196,
+      "mediana_s": 0.5066086879996874,
+      "n": 18
+    },
+    "busqueda_total": {
+      "media_s": 0.10376359283307263,
+      "mediana_s": 0.08335733600142703,
+      "n": 18
+    }
+  },
+  "historico_no_comparable_directamente": [
+    {
+      "archivo": "comparativa-1209cf51180a.json",
+      "nota": "Tiempos de experimentos anteriores. No se suman con la inferencia nueva ni se atribuyen al reranking.",
+      "nodos": {
+        "recuperar": {
+          "media_s": 0.09515686666666667,
+          "n": 15
+        },
+        "evaluar_documentos": {
+          "media_s": 18.925297866666668,
+          "n": 15
+        },
+        "reescribir_consulta": {
+          "media_s": 17.872413,
+          "n": 14
+        },
+        "buscar_web": {
+          "media_s": 0.5280820714285714,
+          "n": 14
+        },
+        "generar": {
+          "media_s": 6.484942333333334,
+          "n": 15
+        }
+      }
+    },
+    {
+      "archivo": "comparativa-6061a09b1788.json",
+      "nota": "Tiempos de experimentos anteriores. No se suman con la inferencia nueva ni se atribuyen al reranking.",
+      "nodos": {
+        "recuperar": {
+          "media_s": 0.278337,
+          "n": 15
+        },
+        "evaluar_documentos": {
+          "media_s": 16.4361742,
+          "n": 15
+        },
+        "reescribir_consulta": {
+          "media_s": 15.200459357142858,
+          "n": 14
+        },
+        "buscar_web": {
+          "media_s": 0.8788322857142857,
+          "n": 14
+        },
+        "generar": {
+          "media_s": 9.7054786,
+          "n": 15
+        }
+      }
+    }
+  ]
+}

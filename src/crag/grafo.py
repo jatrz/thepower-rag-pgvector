@@ -29,13 +29,16 @@ from src.crag.nodos import (
     generar,
     recuperar,
     reescribir_consulta,
+    reranking,
 )
+from src.instrumentacion import RegistroEtapas
 from src.ingest import EMPRESAS_ESPERADAS
 from src.rag import SIN_INFORMACION, TOP_K_REFERENCIA, RagError, configuracion_vertex
 from src.retrieval import buscar
 
 NODOS = (
     "recuperar",
+    "reranking",
     "evaluar_documentos",
     "reescribir_consulta",
     "buscar_web",
@@ -52,6 +55,7 @@ def construir_grafo(deps: Dependencias):
     """Compila el StateGraph real. Las dependencias quedan cerradas por ejecución."""
     grafo = StateGraph(EstadoCrag)
     grafo.add_node("recuperar", _medir("recuperar", lambda estado: recuperar(estado, deps)))
+    grafo.add_node("reranking", _medir("reranking", lambda estado: reranking(estado, deps)))
     grafo.add_node(
         "evaluar_documentos",
         _medir("evaluar_documentos", lambda estado: evaluar_documentos(estado, deps)),
@@ -63,7 +67,12 @@ def construir_grafo(deps: Dependencias):
     grafo.add_node("buscar_web", _medir("buscar_web", lambda estado: buscar_web(estado, deps)))
     grafo.add_node("generar", _medir("generar", lambda estado: generar(estado, deps)))
     grafo.add_edge(START, "recuperar")
-    grafo.add_edge("recuperar", "evaluar_documentos")
+    grafo.add_conditional_edges(
+        "recuperar",
+        decision_reranking,
+        {"reranking": "reranking", "evaluar": "evaluar_documentos"},
+    )
+    grafo.add_edge("reranking", "evaluar_documentos")
     grafo.add_conditional_edges(
         "evaluar_documentos",
         decision_condicional,
@@ -88,6 +97,13 @@ def decision_condicional(state: EstadoCrag) -> str:
     return "correctiva"
 
 
+def decision_reranking(state: EstadoCrag) -> str:
+    """Activa el nodo solo si la ejecución lo solicitó. Un error previo no lo finge."""
+    if state.get("error_fatal") or state.get("reranking_solicitado") is not True:
+        return "evaluar"
+    return "reranking"
+
+
 def diagrama_mermaid() -> str:
     """Representación del grafo compilado, no de un dibujo mantenido a mano."""
     return construir_grafo(_dependencias_inertes()).get_graph().draw_mermaid()
@@ -99,6 +115,7 @@ def ejecutar_crag(
     *,
     dependencias: Dependencias | None = None,
     permitir_servicios_reales: bool = False,
+    reranking: bool = False,
 ) -> ResultadoCrag:
     """Ejecuta una pregunta de una empresa. El estado no se reutiliza."""
     if type(empresa_id) is not int:
@@ -112,34 +129,44 @@ def ejecutar_crag(
     if dependencias is None:
         if permitir_servicios_reales is not True:
             raise CragError("Los servicios reales requieren autorización explícita.")
-        dependencias = dependencias_produccion()
+        dependencias = dependencias_produccion(reranking=reranking)
     inicio = time.perf_counter()
     compilado = construir_grafo(dependencias)
     with _sin_telemetria_externa():
         final = compilado.invoke(
-            _estado_inicial(empresa_id, pregunta.strip()),
-            config={"recursion_limit": 10},
+            _estado_inicial(empresa_id, pregunta.strip(), reranking=reranking),
+            config={"recursion_limit": 12},
         )
     return _resultado(final, time.perf_counter() - inicio)
 
 
-def dependencias_produccion() -> Dependencias:
+def dependencias_produccion(*, reranking: bool = False) -> Dependencias:
     """Recupera con el rol de empresa. No abre el administrador ni simula la web."""
     configuracion_vertex()
     proveedor, motivo = resolver_proveedor_produccion()
+    limite = 10 if reranking else TOP_K_REFERENCIA
 
     def recuperar_empresa(empresa_id: int, pregunta: str):
-        return buscar(empresa_id, pregunta, top_k=TOP_K_REFERENCIA)
+        registro = RegistroEtapas()
+        resultados = buscar(empresa_id, pregunta, top_k=limite, registro=registro)
+        recuperar_empresa.tiempos = {
+            etapa.nombre: float(etapa.duracion_s)
+            for etapa in registro._etapas
+            if etapa.ejecutada and etapa.duracion_s is not None
+        }
+        return resultados
 
+    recuperar_empresa.tiempos = None
     return Dependencias(
         recuperar=recuperar_empresa,
         completar=_completar_gemini,
         proveedor=proveedor,
         motivo_busqueda=motivo,
+        limite_recuperacion=limite,
     )
 
 
-def _estado_inicial(empresa_id: int, pregunta: str) -> EstadoCrag:
+def _estado_inicial(empresa_id: int, pregunta: str, *, reranking: bool = False) -> EstadoCrag:
     return {
         "empresa_id": empresa_id,
         "nombre_empresa": EMPRESAS_ESPERADAS.get(empresa_id, str(empresa_id)),
@@ -167,6 +194,10 @@ def _estado_inicial(empresa_id: int, pregunta: str) -> EstadoCrag:
         "errores": [],
         "abstencion": False,
         "error_fatal": False,
+        "reranking_solicitado": reranking is True,
+        "candidatos": [],
+        "informe_reranking": None,
+        "tiempos_recuperacion": None,
     }
 
 
@@ -251,6 +282,20 @@ def _resultado(estado: Mapping[str, object], duracion_total_s: float) -> Resulta
         ),
         errores=tuple(str(error) for error in estado.get("errores") or []),
         duracion_total_s=duracion_total_s,
+        reranking_solicitado=estado.get("reranking_solicitado") is True,
+        informe_reranking=(
+            dict(estado.get("informe_reranking"))
+            if isinstance(estado.get("informe_reranking"), dict)
+            else None
+        ),
+        tiempos_recuperacion=(
+            {
+                str(clave): float(valor)
+                for clave, valor in estado.get("tiempos_recuperacion").items()
+            }
+            if isinstance(estado.get("tiempos_recuperacion"), dict)
+            else None
+        ),
     )
 
 

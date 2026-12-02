@@ -223,10 +223,12 @@
       laboratorio,
       reserva
     );
+    const reranking = nucleo.crear("section", "panel");
     raizNodo.append(
       nucleo.crear("div", "encabezado-seccion", ""),
       nucleo.crear("p", "intro-texto", "La comparativa de los dos sistemas es el contenido principal. Top-K 4 en ambos. Una ejecución pendiente no se muestra como cero."),
       comparativa,
+      reranking,
       diagnostico
     );
     raizNodo.querySelector(".encabezado-seccion").append(titulo);
@@ -823,14 +825,50 @@
         comparativa.append(nucleo.crear("p", "error", nucleo.mensajeError(fallo)));
       }
     }
+    async function cargarReranking() {
+      nucleo.limpiar(reranking);
+      reranking.append(
+        nucleo.crear("h3", "", "Reranking local"),
+        nucleo.crear("p", "nota", "Revisión asistida de recuperación. No ejecuta consultas ni llama a Gemini o Tavily.")
+      );
+      try {
+        const datos = await nucleo.solicitar("/api/evaluacion/reranking", {}, null);
+        if (!datos || datos.estado !== "persistida" || !datos.resumen) {
+          reranking.append(nucleo.crear("p", "vacio", "No hay una evaluación de reranking persistida. No se inventan métricas."));
+          return;
+        }
+        const tabla = document.createElement("table");
+        tabla.className = "tabla-metricas";
+        const cabecera = document.createElement("tr");
+        ["Sistema", "Precision@4", "Recall@4", "MRR@4", "nDCG@4"].forEach(function (texto) {
+          cabecera.append(nucleo.crear("th", "", texto));
+        });
+        tabla.append(cabecera);
+        ["coseno", "reranking"].forEach(function (sistema) {
+          const metricas = datos.resumen[sistema] || {};
+          const fila = document.createElement("tr");
+          [sistema, metricas.precision_4, metricas.recall_4, metricas.mrr_4, metricas.ndcg_4].forEach(function (valor, indice) {
+            fila.append(nucleo.crear("td", "", indice === 0 ? String(valor) : (typeof valor === "number" ? valor.toFixed(4) : "—")));
+          });
+          tabla.append(fila);
+        });
+        reranking.append(tabla);
+        const recall = datos.resumen.recall_10_medio;
+        reranking.append(nucleo.crear("p", "meta", "Recall@10 medio: " + (typeof recall === "number" ? recall.toFixed(4) : "—") + ". Una mejora de recuperación no demuestra mejores respuestas finales."));
+      } catch (fallo) {
+        reranking.append(nucleo.crear("p", "error", nucleo.mensajeError(fallo)));
+      }
+    }
     pintarContexto();
     pintar(resultado, estado.evaluaciones[estado.empresaId]);
     cargarComparativa();
+    cargarReranking();
     return { render: function () {
       pintarContexto();
       pintar(resultado, estado.evaluaciones[estado.empresaId]);
       pintarGolden();
       cargarComparativa();
+      cargarReranking();
     } };
   }
 

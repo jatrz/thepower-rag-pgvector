@@ -6,7 +6,7 @@
   const fragmentos = raiz.FragmentosRAG;
   const SVG = "http://www.w3.org/2000/svg";
   let secuenciaSvg = 0;
-  const NODOS_CRAG = ["recuperar", "evaluar_documentos", "reescribir_consulta", "buscar_web", "generar"];
+  const NODOS_CRAG = ["recuperar", "reranking", "evaluar_documentos", "reescribir_consulta", "buscar_web", "generar"];
   const NODOS_BASICO = ["recuperar", "generar"];
 
   function memoriaMotores(estado) {
@@ -339,6 +339,45 @@
     return hallada ? hallada.relevante : undefined;
   }
 
+  function pintarReranking(contenedor, traza) {
+    if (!traza) {
+      return;
+    }
+    const informe = traza.reranking;
+    if (!informe) {
+      contenedor.append(nucleo.crear("p", "nota", "Reranking no solicitado en esta ejecución. No se inventan puntuaciones del CrossEncoder."));
+      return;
+    }
+    const seccion = nucleo.crear("section", "panel");
+    seccion.append(nucleo.crear("h3", "", "Reranking"));
+    seccion.append(nucleo.crear("p", "meta", "Modelo: " + (informe.modelo || "no registrado") + ". Revisión: " + (informe.revision || "no registrada") + "."));
+    seccion.append(nucleo.crear("p", "", "Candidatos: " + informe.candidatos + ". Seleccionados: " + informe.seleccionados_n + ". Inferencia: " + nucleo.formatearDuracion(informe.duracion_inferencia_s) + "."));
+    const tabla = document.createElement("table");
+    tabla.className = "tabla-metricas";
+    const cabecera = document.createElement("tr");
+    ["Documento", "Original", "Final", "Coseno", "CrossEncoder", "Seleccionado"].forEach(function (texto) {
+      cabecera.append(nucleo.crear("th", "", texto));
+    });
+    tabla.append(cabecera);
+    (informe.fragmentos || []).forEach(function (fila) {
+      const tr = document.createElement("tr");
+      [
+        fila.documento_id + " #" + fila.numero,
+        String(fila.posicion_original),
+        String(fila.posicion_reranking),
+        typeof fila.similitud === "number" ? fila.similitud.toFixed(4) : "—",
+        typeof fila.puntuacion_reranking === "number" ? fila.puntuacion_reranking.toFixed(4) : "—",
+        fila.seleccionado ? "sí" : "no"
+      ].forEach(function (texto) {
+        tr.append(nucleo.crear("td", "", texto));
+      });
+      tabla.append(tr);
+    });
+    seccion.append(tabla);
+    seccion.append(nucleo.crear("p", "nota", "La puntuación del CrossEncoder no es la similitud coseno de pgvector."));
+    contenedor.append(seccion);
+  }
+
   function pintarCierre(contenedor, item) {
     const traza = item.traza;
     if (!traza) {
@@ -427,6 +466,7 @@
       const irrelevantes = traza.evaluaciones.filter(function (itemEval) { return itemEval.relevante === false; }).length;
       contenedor.append(nucleo.crear("p", "", "Evaluación individual: " + relevantes + " relevantes · " + irrelevantes + " irrelevantes · " + (traza.evaluaciones.length - relevantes - irrelevantes) + " sin clasificación."));
     }
+    pintarReranking(contenedor, traza);
     pintarSimilitudes(contenedor, item.fragmentos || []);
     const lista = nucleo.crear("div", "lista");
     (item.fragmentos || []).forEach(function (fragmento) {

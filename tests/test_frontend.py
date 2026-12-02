@@ -36,6 +36,8 @@ def test_estructura_estatica_y_contratos_visibles() -> None:
     assert ".cabecera" in css
     assert "/api/consulta" in app
     assert "/api/consulta" in _texto("js/chat.js")
+    assert "reranking" in _texto("js/chat.js")
+    assert "/api/evaluacion/reranking" in _texto("js/evaluacion.js")
     assert "/api/documentos" in _texto("js/catalogo.js")
     assert "/api/estadisticas" in _texto("js/catalogo.js")
     assert "/api/recuperacion" in _texto("js/evaluacion.js")
@@ -251,6 +253,19 @@ if (contratos.valoracionVisible(juicio, "respuesta_correcta", "asistida") !== "n
 const errorTecnico = { abstencion: true, instrumentacion: { traza: { ruta: "error", errores: ["reescribir_consulta: ValidacionCragError"] } } };
 if (contratos.cierreDeJuicio(errorTecnico) !== "error") throw new Error("error tecnico");
 if (contratos.cierreDeJuicio({ abstencion: true, instrumentacion: { traza: { ruta: "correctiva", errores: [] } } }) !== "abstencion") throw new Error("abstencion justificada");
+const conReranking = contratos.planGrafo({
+  nodos: ["recuperar", "reranking", "evaluar_documentos", "generar"],
+  aristas: [
+    { origen: "recuperar", destino: "reranking", condicional: true, decision: "reranking" },
+    { origen: "recuperar", destino: "evaluar_documentos", condicional: true, decision: "evaluar" },
+    { origen: "reranking", destino: "evaluar_documentos", condicional: false, decision: null }
+  ]
+}, "horizontal");
+if (!conReranking.nodos.some((nodo) => nodo.id === "reranking")) throw new Error("nodo reranking");
+if (conReranking.ancho < plan.ancho) throw new Error("ancho reranking");
+const ejecutado = { recuperar: true, reranking: true, evaluar_documentos: true };
+if (contratos.aristaEnRuta({ origen: "recuperar", destino: "evaluar_documentos", familia: "tronco" }, ejecutado, "directa")) throw new Error("atajo resaltado");
+if (!contratos.aristaEnRuta({ origen: "recuperar", destino: "reranking", familia: "tronco" }, ejecutado, "directa")) throw new Error("ruta reranking");
 console.log("ok");
 """
     resultado = subprocess.run(

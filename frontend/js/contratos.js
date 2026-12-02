@@ -436,6 +436,9 @@
     }
     const origenOk = ejecutados[conexion.origen] === true;
     const destinoOk = ejecutados[conexion.destino] === true;
+    if (conexion.origen === "recuperar" && conexion.destino === "evaluar_documentos" && ejecutados.reranking === true) {
+      return false;
+    }
     if (conexion.familia === "error") {
       return activa === "error" && origenOk;
     }
@@ -505,9 +508,28 @@
     });
     const horizontal = orientacion !== "vertical";
     const condicional = aristas.some(function (arista) { return arista.condicional; });
+    const conReranking = nombres.indexOf("reranking") !== -1;
     const anchoCaja = condicional ? 196 : 168;
     const altoCaja = condicional ? 78 : 68;
-    const fijas = horizontal ? {
+    const fijas = conReranking && horizontal ? {
+      __start__: { x: 120, y: 128 },
+      recuperar: { x: 360, y: 128 },
+      reranking: { x: 600, y: 128 },
+      evaluar_documentos: { x: 860, y: 128 },
+      generar: { x: 1340, y: 128 },
+      __end__: { x: 1580, y: 128 },
+      reescribir_consulta: { x: 1040, y: 348 },
+      buscar_web: { x: 1300, y: 348 }
+    } : conReranking ? {
+      __start__: { x: 188, y: 58 },
+      recuperar: { x: 188, y: 176 },
+      reranking: { x: 188, y: 294 },
+      evaluar_documentos: { x: 188, y: 412 },
+      generar: { x: 188, y: 648 },
+      __end__: { x: 188, y: 766 },
+      reescribir_consulta: { x: 470, y: 510 },
+      buscar_web: { x: 470, y: 628 }
+    } : horizontal ? {
       __start__: { x: 128, y: 118 },
       recuperar: { x: 392, y: 118 },
       evaluar_documentos: { x: 676, y: 118 },
@@ -555,10 +577,10 @@
     });
     const ancho = !condicional
       ? (horizontal ? 168 + Math.max(nombres.length - 1, 0) * 248 + 168 : 360)
-      : (horizontal ? 1580 : 680);
+      : (horizontal ? (conReranking ? 1760 : 1580) : 680);
     const alto = !condicional
       ? (horizontal ? 156 : 64 + Math.max(nombres.length - 1, 0) * 132 + 96)
-      : (horizontal ? 420 : 740);
+      : (horizontal ? (conReranking ? 500 : 420) : (conReranking ? 860 : 740));
     return {
       nodos: nodos,
       conexiones: conexiones,

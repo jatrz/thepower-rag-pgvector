@@ -1,0 +1,27 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	recuperar(recuperar)
+	reranking(reranking)
+	evaluar_documentos(evaluar_documentos)
+	reescribir_consulta(reescribir_consulta)
+	buscar_web(buscar_web)
+	generar(generar)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> recuperar;
+	buscar_web --> generar;
+	evaluar_documentos -. &nbsp;error&nbsp; .-> __end__;
+	evaluar_documentos -. &nbsp;directa&nbsp; .-> generar;
+	evaluar_documentos -. &nbsp;correctiva&nbsp; .-> reescribir_consulta;
+	recuperar -. &nbsp;evaluar&nbsp; .-> evaluar_documentos;
+	recuperar -.-> reranking;
+	reescribir_consulta --> buscar_web;
+	reranking --> evaluar_documentos;
+	generar --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

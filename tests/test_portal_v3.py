@@ -30,15 +30,15 @@ def test_grafo_compilado_conserva_la_decision_condicional() -> None:
         for arista in grafos["crag"]["aristas"]
         if arista["condicional"]
     }
-    assert decisiones == {"directa", "correctiva", "error"}
+    assert {"directa", "correctiva", "error", "evaluar"} <= decisiones
     assert any(arista["origen"] == "__start__" and arista["destino"] == "recuperar" for arista in grafos["crag"]["aristas"])
-    assert grafos["crag"]["nodos"] == [
-        "recuperar",
-        "evaluar_documentos",
-        "reescribir_consulta",
-        "buscar_web",
-        "generar",
-    ]
+    assert any(
+        arista["origen"] == "recuperar" and arista["destino"] == "reranking" and arista["condicional"] is True
+        for arista in grafos["crag"]["aristas"]
+    )
+    assert "reranking" in grafos["crag"]["mermaid"]
+    assert "reranking" in grafos["crag"]["nodos"]
+    assert grafos["crag"]["reranking_predeterminado"] is False
     assert "graph TD" in grafos["crag"]["mermaid"] or "flowchart" in grafos["crag"]["mermaid"]
     assert grafos["basico"]["evaluacion_relevancia"] == "no_aplicable"
     assert grafos["basico"]["busqueda_web"] == "no_aplicable"

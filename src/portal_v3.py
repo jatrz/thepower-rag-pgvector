@@ -75,10 +75,13 @@ def grafos_publicos() -> dict[str, Any]:
             "nodos": nodos,
             "aristas": aristas,
             "top_k": TOP_K_REFERENCIA,
+            "candidatos_reranking": 10,
+            "reranking_predeterminado": False,
             "mermaid": diagrama_mermaid(),
             "descripcion": (
-                "Grafo compilado. La ruta directa o correctiva sale de la "
-                "evaluación individual, no de un umbral de similitud."
+                "Grafo compilado. El nodo reranking solo se ejecuta si se solicita. "
+                "La ruta directa o correctiva sale de la evaluación individual, "
+                "no de un umbral de similitud ni de la puntuación del CrossEncoder."
             ),
         },
     }
@@ -187,6 +190,9 @@ def traza_crag(resultado: Any) -> dict[str, Any]:
         "abstencion": resultado.abstencion,
         "errores": list(resultado.errores),
         "duracion_total_s": round(float(resultado.duracion_total_s), 6),
+        "reranking_solicitado": getattr(resultado, "reranking_solicitado", False) is True,
+        "reranking": getattr(resultado, "informe_reranking", None),
+        "tiempos_recuperacion": getattr(resultado, "tiempos_recuperacion", None),
     }
 
 

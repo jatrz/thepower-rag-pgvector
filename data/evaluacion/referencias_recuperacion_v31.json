@@ -1,0 +1,67 @@
+{
+  "version": "2026-12-01.eventhub.recuperacion-v31",
+  "empresa_id": 1,
+  "empresa": "EventHub",
+  "revision": "asistida",
+  "fijado_antes_de_puntuar": true,
+  "criterio": "Grado 2: el fragmento contiene un hecho necesario. Grado 1: aporta una parte útil, pero no basta. Grado 0: no se lista. La relevancia binaria es grado >= 1. No es una validación humana independiente.",
+  "limitacion": "Los juicios se fijaron por inspección local del corpus antes de ejecutar el CrossEncoder. No se modifican después de ver puntuaciones.",
+  "casos": [
+    {
+      "id": "eh-01",
+      "pregunta": "¿En qué plazo puede solicitarse la devolución de una entrada de EventHub, qué importe se descuenta y con cuánta antelación puede cambiarse la fecha?",
+      "relevantes": [
+        {"documento_id": "eh-politicas", "numero": 2, "chunk_id": "5f95ec50523fe9afe14188b9774af22542065f55eb41837d850d9cc5d2bbfa26", "grado": 2, "justificacion": "Contiene el plazo de 7 días y el descuento de 2 EUR."},
+        {"documento_id": "eh-politicas", "numero": 5, "chunk_id": "35c8836bd936b62f9e89a34f4f2c4aadb1cd5a180799e071b089fd6741a6246b", "grado": 2, "justificacion": "Contiene el cambio de fecha hasta 72 horas antes."},
+        {"documento_id": "eh-politicas", "numero": 3, "chunk_id": "83dc5eaf1c85aa9edf9c08cadd9e57c42f07e8712ef58a06ee4188fad1ac51c5", "grado": 1, "justificacion": "Aporta parte de la política, pero no todos los hechos necesarios."},
+        {"documento_id": "eh-politicas", "numero": 4, "chunk_id": "579282791ee4684e79b094054a832016e05e972ffba30827650bfbcf00a4dff7", "grado": 1, "justificacion": "Aporta contexto parcial de la política de cambios."},
+        {"documento_id": "eh-politicas", "numero": 6, "chunk_id": "eb20fb7209914c869b4850c0dcedb8a93af4b48f2a78e6ddbe1a3892274c6e67", "grado": 1, "justificacion": "Menciona condiciones relacionadas, sin el conjunto completo de hechos."}
+      ]
+    },
+    {
+      "id": "eh-02",
+      "pregunta": "¿Cuál es el horario de acceso del recinto simulado Marina EventHub y qué longitud máxima tienen los palos de selfie prohibidos?",
+      "relevantes": [
+        {"documento_id": "eh-guia-marina", "numero": 3, "chunk_id": "77e48478a56dfb38ff02cf443d173b290bb1d529d4f86abcd7a10208927a9305", "grado": 2, "justificacion": "Fija el acceso de 17:30 a 23:40."},
+        {"documento_id": "eh-guia-marina", "numero": 4, "chunk_id": "a70b8f25e01c352fb238b5da43b7047970dadf253352a4ad1a37831973321dbb", "grado": 2, "justificacion": "Prohíbe palos de selfie de más de 30 cm."}
+      ]
+    },
+    {
+      "id": "eh-03",
+      "pregunta": "¿Cuál es el último acceso de la sala simulada Palau EventHub y del escenario simulado Ribera EventHub?",
+      "relevantes": [
+        {"documento_id": "eh-guia-palau", "numero": 3, "chunk_id": "d18d6c7309d7d7d944da2f2a41239a443e8a351d2c95e39ee7d3596f2569ad0f", "grado": 2, "justificacion": "Indica que las taquillas de Palau cierran a las 20:30. El texto no dice literalmente último acceso."},
+        {"documento_id": "eh-guia-ribera", "numero": 3, "chunk_id": "abdb06f17e1707031bca668239ea477c2004a72a2f4638fdb7d99c73ca8fd826", "grado": 2, "justificacion": "Indica el último acceso de Ribera a las 21:10."}
+      ]
+    },
+    {
+      "id": "eh-04",
+      "pregunta": "¿Cuál es el precio de la entrada general de Electro Beach Festival, qué edad mínima exige y hasta qué hora se permite la reentrada?",
+      "relevantes": [
+        {"documento_id": "eh-catalogo", "numero": 4, "chunk_id": "b93928ce01b4da6976e3184937c89b27e1c4ca44ab5c682bef6bfc6764891dc2", "grado": 2, "justificacion": "Contiene el precio general de 55.0."},
+        {"documento_id": "eh-festival-electro-beach", "numero": 2, "chunk_id": "4784ef8a411568547f5b5af856d78973815fe0a6b81617edc29820ce33bd5f1c", "grado": 2, "justificacion": "Exige no admitir a menores de 16 años."},
+        {"documento_id": "eh-festival-electro-beach", "numero": 3, "chunk_id": "4c46b64a104c8ecb708e66b88a62ea28578e74e1133b69b6cae731a81e40b1d9", "grado": 2, "justificacion": "Permite la reentrada hasta las 22:00."}
+      ]
+    },
+    {
+      "id": "eh-05",
+      "pregunta": "Si un pedido ya está reembolsado, ¿admite un segundo reembolso o la reemisión del bono simulado, y cuánto dura ese bono?",
+      "relevantes": [
+        {"documento_id": "eh-faq", "numero": 3, "chunk_id": "bb11234dba4d5d988592b02db2063ee6ff5c02bb40b0acf63512d2d2ca98d87c", "grado": 2, "justificacion": "Niega un segundo reembolso."},
+        {"documento_id": "eh-bonos", "numero": 1, "chunk_id": "0571f97bcf017126bc46f02fb1d7017cbcc3a1de18215e035bda99c6fb3f8281", "grado": 2, "justificacion": "Fija la caducidad del bono a 180 días."},
+        {"documento_id": "eh-bonos", "numero": 2, "chunk_id": "0e6a6e03f2fde7f6640875b8729081175437473925d0f68e2c4d2f798037d354", "grado": 2, "justificacion": "Impide la reemisión del bono."},
+        {"documento_id": "eh-politicas", "numero": 8, "chunk_id": "e444205f289ec9c85dd0b6d5b9eca41e66acb3e295da20da265ed046100f9460", "grado": 2, "justificacion": "Repite el hecho del segundo reembolso. No estaba entre las referencias originales del Golden Set."},
+        {"documento_id": "eh-politicas", "numero": 7, "chunk_id": "1934c0640c51c02ec543e1fb7089bc2942428925773a88b36896cd978ab7ccad", "grado": 1, "justificacion": "Solapa el hecho de forma truncada y no basta por sí solo."}
+      ]
+    },
+    {
+      "id": "eh-06",
+      "pregunta": "¿A qué hora abren las puertas del festival simulado Jazz del Atardecer y qué ocurre con un cambio de fecha cuando el torno EH-TORNO valida la entrada?",
+      "relevantes": [
+        {"documento_id": "eh-festival-jazz-atardecer", "numero": 2, "chunk_id": "d1a41d874ce32d4e4b7cfe9abe53295aed8e366c76dfb73ebf2a41dc1b940d9d", "grado": 2, "justificacion": "Fija la apertura de puertas a las 19:40."},
+        {"documento_id": "eh-acceso-nominativo", "numero": 2, "chunk_id": "cf28d89b670f38be075425457630d20b76b84d71b31f1388fc0f27180561ab89", "grado": 2, "justificacion": "Cierra el cambio de fecha cuando EH-TORNO valida la entrada."},
+        {"documento_id": "eh-politicas", "numero": 6, "chunk_id": "eb20fb7209914c869b4850c0dcedb8a93af4b48f2a78e6ddbe1a3892274c6e67", "grado": 1, "justificacion": "Dice que una entrada validada no puede cambiarse, pero no menciona EH-TORNO."}
+      ]
+    }
+  ]
+}

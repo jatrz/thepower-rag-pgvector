@@ -1,8 +1,8 @@
-# Enterprise RAG v3.0 — Corrective RAG
+# Enterprise RAG v3.1 — Reranking y evaluación de recuperación
 
-Rama `feat/corrective-rag`.
+Rama `feat/corrective-rag-reranking`. La entrega v3.0 permanece en `feat/corrective-rag`.
 
-Este documento describe la entrega de Enterprise RAG v3.0. La fase de desarrollo y evaluación está cerrada: no forma parte de esta entrega repetir consultas ni modificar el corpus, el Golden Set o los resultados originales.
+Esta versión añade un nodo opcional de reranking local al Corrective RAG. No repite las 15 preguntas, no modifica el corpus ni el Golden Set y no consume Gemini ni Tavily.
 
 ## Objetivo
 
@@ -19,8 +19,7 @@ Corrective RAG no sustituye la recuperación, los embeddings ni el SDK de Gemini
 - Gemini a través de Vertex AI y autenticación ADC. No hay clave de API en el repositorio.
 - Tavily como proveedor de búsqueda web de Corrective RAG.
 - LangGraph 1.2.24 solo para el StateGraph de Corrective RAG.
-
-El reranking no está implementado. Era opcional y no forma parte de esta entrega.
+- CrossEncoder local `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, revisión `1427fd652930e4ba29e8149678df786c240d8825`, solo CPU. Su puntuación no es la similitud coseno.
 
 ## Base de conocimiento EventHub
 
@@ -57,12 +56,14 @@ Su Top-K de referencia en la comparativa es 4 (`TOP_K_REFERENCIA`). El valor pre
 
 ## Corrective RAG
 
-El grafo compilado está en [src/crag/grafo.py](src/crag/grafo.py). La exportación real, no un dibujo mantenido a mano, es [evidencias/stategraph.mmd](evidencias/stategraph.mmd).
+El grafo compilado está en [src/crag/grafo.py](src/crag/grafo.py). La exportación v3.0, sin el nodo ejecutado, es [evidencias/stategraph.mmd](evidencias/stategraph.mmd). La exportación v3.1, generada con `diagrama_mermaid()` y no dibujada a mano, es [evidencias/stategraph_v31.mmd](evidencias/stategraph_v31.mmd).
 
 ```mermaid
 graph TD
     START([START]) --> recuperar
-    recuperar --> evaluar_documentos
+    recuperar -->|reranking| reranking
+    recuperar -->|evaluar| evaluar_documentos
+    reranking --> evaluar_documentos
     evaluar_documentos -->|directa| generar
     evaluar_documentos -->|correctiva| reescribir_consulta
     evaluar_documentos -->|error| END([END])
@@ -73,7 +74,8 @@ graph TD
 
 Nodos:
 
-- `recuperar`: busca Top-K 4 con el rol de la empresa. No usa la conexión administrativa.
+- `recuperar`: con reranking desactivado busca Top-K 4. Si se solicita, recupera 10 candidatos y no adelanta los cuatro de mayor coseno. No usa la conexión administrativa.
+- `reranking`: opcional y desactivado por defecto. Puntúa el lote en CPU y selecciona 4. Un empate conserva el índice original. Si el modelo falla, la ejecución termina en error; no se presenta el orden coseno como si hubiera sido reordenado.
 - `evaluar_documentos`: pide a Gemini una clasificación de relevancia por fragmento. La similitud coseno no decide la ruta.
 - `reescribir_consulta`: reformula la consulta para la búsqueda externa. Admite equivalencias, sinónimos y términos genéricos pertinentes. Rechaza entidades, cifras o hechos no justificados y no resuelve por su cuenta una pregunta ambigua.
 - `buscar_web`: consulta Tavily con la reescritura aceptada. Si el proveedor no está configurado, no inventa resultados.
@@ -103,10 +105,10 @@ Cada empresa consulta con su rol (`rag_empresa_1`, `rag_empresa_2`, `rag_empresa
 
 La aplicación tiene cuatro pestañas:
 
-1. Chatbot RAG: consulta de la empresa seleccionada y acceso a la ejecución real mediante «Ver pipeline». El contador de fuentes citadas suma las internas y las externas realmente citadas, sin duplicados y sin contar todos los resultados de Tavily.
+1. Chatbot RAG: consulta de la empresa seleccionada y acceso a la ejecución real mediante «Ver pipeline». El contador de fuentes citadas suma las internas y las externas realmente citadas, sin duplicados y sin contar todos los resultados de Tavily. Una casilla desactivada por defecto pide reranking solo en Corrective RAG.
 2. Base de conocimiento: documentos y fragmentos de la empresa activa.
-3. RAG Pipeline: un selector segmentado muestra un solo grafo, RAG básico o Corrective RAG. Corrective RAG es la selección inicial. Cambiar de motor no lanza consultas nuevas.
-4. Evaluación: carga la comparativa corregida y conserva seleccionable la comparativa original. Por defecto muestra la revisión asistida, no una validación humana independiente. Un selector compacto permite ver la evaluación automática original. Los pendientes, incluidos eh-07 y eh-10, se conservan.
+3. RAG Pipeline: un selector segmentado muestra un solo grafo, RAG básico o Corrective RAG. Corrective RAG es la selección inicial. Si la traza ejecutó reranking, el grafo amplio lo incluye y no resalta el atajo `recuperar → evaluar_documentos`. Cambiar de motor no lanza consultas nuevas.
+4. Evaluación: carga la comparativa corregida y conserva seleccionable la comparativa original. Por defecto muestra la revisión asistida, no una validación humana independiente. Un selector compacto permite ver la evaluación automática original. Los pendientes, incluidos eh-07 y eh-10, se conservan. Una sección aparte lee la evaluación de recuperación persistida y no lanza el experimento.
 
 Capturas pendientes de guardar manualmente, con estos nombres exactos:
 
@@ -196,6 +198,12 @@ La revisión semántica es asistida. No es una validación humana independiente 
 - [evidencias/stategraph.mmd](evidencias/stategraph.mmd)
 - [evidencias/traza_correctiva_eh-08.json](evidencias/traza_correctiva_eh-08.json): consulta correctiva real, con reescritura y búsqueda web.
 - [evidencias/resumen_comparativas.md](evidencias/resumen_comparativas.md): resumen de la comparativa original y de la corregida.
+- [evidencias/evaluacion_recuperacion_reranking.md](evidencias/evaluacion_recuperacion_reranking.md)
+- [evidencias/resultados_reranking.csv](evidencias/resultados_reranking.csv)
+- [evidencias/resultados_reranking.json](evidencias/resultados_reranking.json)
+- [evidencias/analisis_latencias.md](evidencias/analisis_latencias.md)
+- [evidencias/stategraph_v31.mmd](evidencias/stategraph_v31.mmd)
+- [data/evaluacion/referencias_recuperacion_v31.json](data/evaluacion/referencias_recuperacion_v31.json): juicios fijados antes de puntuar. No modifica el Golden Set.
 
 No se publica `data/evaluacion/resultados/`. Contiene las ejecuciones locales completas y permanece ignorada por Git. Las copias de `evidencias/` omiten el identificador de cuenta aparecido en una URL de Tavily.
 
@@ -207,7 +215,7 @@ La suite offline ya ejecutada, sin repetirla en esta preparación, fue:
 .venv/bin/python -m pytest --ignore=tests/test_security.py -q --tb=no
 ```
 
-Resultado registrado: 360 pruebas superadas. No se ejecutó `tests/test_security.py` sobre el corpus cargado. El reranking no tiene pruebas porque no está implementado.
+Resultado registrado de v3.0: 360 pruebas superadas. La suite offline de v3.1, también sin `tests/test_security.py`, terminó con 367 pruebas superadas.
 
 ## Limitaciones
 
@@ -216,9 +224,25 @@ Resultado registrado: 360 pruebas superadas. No se ejecutó `tests/test_security
 - La revisión es asistida y deja dos valores de información inventada en `pendiente`.
 - El RAG básico no puede recuperar hechos externos; sus aciertos externos son abstenciones.
 - La búsqueda web depende de Tavily y de la calidad de las fuentes devueltas.
-- No hay reranking ni autenticación real del selector de empresa.
+- El reranking local no mejora las métricas agregadas de recuperación en las seis preguntas internas. En Precision@4, Recall@4, MRR@4 y nDCG@4 el orden coseno queda por encima. Solo eh-05 mejora de forma clara. Una ganancia de recuperación, si existiera, tampoco demostraría mejores respuestas ni menos llamadas web.
+- El selector de empresa sigue sin autenticación real.
 - La comparativa original no registra su modo de concurrencia, así que sus latencias no se interpretan como una medición de capacidad.
 - Las cuatro capturas de las pestañas todavía debe guardarlas quien publique la rama.
+
+## Evaluación de recuperación v3.1
+
+Seis preguntas internas de EventHub, referencia [data/evaluacion/referencias_recuperacion_v31.json](data/evaluacion/referencias_recuperacion_v31.json). Ejecución secuencial, tres repeticiones calientes tras un calentamiento descartado. Cero llamadas a Gemini y a Tavily.
+
+| Sistema | Precision@4 | Recall@4 | MRR@4 | nDCG@4 |
+| --- | ---: | ---: | ---: | ---: |
+| Coseno Top-4 | 0,5417 | 0,7222 | 1,0000 | 0,7874 |
+| CrossEncoder Top-4 | 0,5000 | 0,6167 | 0,9167 | 0,7050 |
+
+Recall@10 medio de los diez candidatos: 0,8889. La inferencia caliente del CrossEncoder medió 0,5324 s; el embedding, 0,0606 s; PostgreSQL, 0,0103 s. Esos tiempos no se suman con la generación histórica de las comparativas v3.0.
+
+## Respuesta a las recomendaciones del evaluador
+
+El reranking era opcional en v3.0 y ahora está implementado como nodo real del StateGraph, desactivado por defecto. La evaluación mide recuperación, no calidad de la respuesta final. El resultado no favorece al CrossEncoder en el agregado, y se publica así. La revisión de relevancia sigue siendo asistida, no una validación humana independiente.
 
 ## Capturas manuales
 
@@ -230,3 +254,9 @@ Guardarlas en `evidencias/` con el nombre exacto, en escritorio y sin recortar n
 4. `04_evaluacion.png`. Pestaña Evaluación, con la comparativa `comparativa-6061a09b1788` cargada y la comparativa anterior todavía accesible en el selector.
 
 La captura de aislamiento ya guardada no se sustituye: `05_aislamiento_multiempresa.png`.
+
+Capturas adicionales de v3.1, también manuales:
+
+5. `06_chatbot_reranking.png`. Chatbot RAG, EventHub, casilla Reranking visible y desactivada por defecto.
+6. `07_pipeline_reranking.png`. RAG Pipeline con el nodo `reranking` en el único grafo visible.
+7. `08_evaluacion_reranking.png`. Evaluación con la tabla persistida de coseno frente a CrossEncoder, sin métricas inventadas.

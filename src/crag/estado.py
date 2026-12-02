@@ -69,6 +69,10 @@ class EstadoCrag(TypedDict, total=False):
     abstencion: bool
     abstencion_justificada: bool
     error_fatal: bool
+    reranking_solicitado: bool
+    candidatos: list[FragmentoEstado]
+    informe_reranking: dict[str, object] | None
+    tiempos_recuperacion: dict[str, float]
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +117,9 @@ class ResultadoCrag:
     informe_busqueda: dict[str, object] | None
     errores: tuple[str, ...]
     duracion_total_s: float
+    reranking_solicitado: bool = False
+    informe_reranking: dict[str, object] | None = None
+    tiempos_recuperacion: dict[str, float] | None = None
 
     def instrumentacion(self) -> dict[str, object]:
         """Traza serializable para la futura pestaña RAG Pipeline.
@@ -146,6 +153,9 @@ class ResultadoCrag:
             "duracion_total_s": self.duracion_total_s,
             "abstencion": self.abstencion,
             "errores": list(self.errores),
+            "reranking_solicitado": self.reranking_solicitado,
+            "reranking": self.informe_reranking,
+            "tiempos_recuperacion": self.tiempos_recuperacion,
         }
 
 

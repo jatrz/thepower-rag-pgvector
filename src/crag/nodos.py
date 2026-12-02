@@ -123,11 +123,14 @@ class Dependencias:
     completar: Completador
     proveedor: ProveedorBusqueda | None = None
     motivo_busqueda: str = "no_configurada"
+    limite_recuperacion: int = 4
+    reranker: Callable[..., Mapping[str, object]] | None = None
 
 
 def recuperar(state: EstadoCrag, deps: Dependencias) -> dict[str, object]:
-    """Obtiene como máximo cuatro fragmentos con el recuperador inyectado."""
+    """Recupera candidatos. Con reranking admite hasta diez; si no, cuatro."""
     empresa_id = state["empresa_id"]
+    limite = 10 if state.get("reranking_solicitado") is True else 4
     try:
         obtenidos = tuple(deps.recuperar(empresa_id, state["pregunta"]))
         fragmentos = tuple(fragmento_desde_objeto(item) for item in obtenidos)
@@ -135,9 +138,45 @@ def recuperar(state: EstadoCrag, deps: Dependencias) -> dict[str, object]:
         return _fallo(state, "recuperar", exc)
     if any(fragmento["empresa_id"] != empresa_id for fragmento in fragmentos):
         return _fallo(state, "recuperar", ValidacionCragError("Fragmento de otra empresa."))
-    if len(fragmentos) > 4:
-        return _fallo(state, "recuperar", ValidacionCragError("La recuperación superó Top-K 4."))
-    return {"fragmentos": list(fragmentos)}
+    if len(fragmentos) > limite:
+        return _fallo(state, "recuperar", ValidacionCragError(f"La recuperación superó el límite {limite}."))
+    cambio: dict[str, object] = {
+        "candidatos": list(fragmentos),
+        "fragmentos": [] if state.get("reranking_solicitado") is True else list(fragmentos),
+    }
+    tiempos = getattr(deps.recuperar, "tiempos", None)
+    if isinstance(tiempos, Mapping):
+        cambio["tiempos_recuperacion"] = {
+            str(clave): float(valor)
+            for clave, valor in tiempos.items()
+            if isinstance(valor, (int, float)) and not isinstance(valor, bool)
+        }
+    return cambio
+
+
+def reranking(state: EstadoCrag, deps: Dependencias) -> dict[str, object]:
+    """Selecciona cuatro fragmentos. Un fallo no se disfraza de orden original."""
+    if state.get("error_fatal"):
+        return {"decision": "omitida_por_error_previo"}
+    if state.get("reranking_solicitado") is not True:
+        return _fallo(state, "reranking", ValidacionCragError("Reranking no solicitado."))
+    candidatos = list(state.get("candidatos") or [])
+    try:
+        if deps.reranker is not None:
+            informe = dict(deps.reranker(state["pregunta"], candidatos))
+        else:
+            from src.reranking import reordenar
+
+            informe = reordenar(state["pregunta"], candidatos)
+        seleccion = informe.get("seleccionados")
+        if not isinstance(seleccion, list) or len(seleccion) > 4:
+            raise ValidacionCragError("La selección de reranking no es válida.")
+        if any(item.get("empresa_id") != state["empresa_id"] for item in seleccion if isinstance(item, Mapping)):
+            raise ValidacionCragError("La selección mezcla otra empresa.")
+    except Exception as exc:
+        return _fallo(state, "reranking", exc)
+    publico = {clave: valor for clave, valor in informe.items() if clave != "seleccionados"}
+    return {"fragmentos": seleccion, "informe_reranking": publico}
 
 
 def evaluar_documentos(state: EstadoCrag, deps: Dependencias) -> dict[str, object]:

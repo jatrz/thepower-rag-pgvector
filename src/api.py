@@ -11,6 +11,7 @@ event loop.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import uuid
@@ -112,6 +113,7 @@ class ConsultaEntrada(BaseModel):
     pregunta: str = Field(min_length=1, max_length=MAX_CARACTERES_PREGUNTA)
     top_k: Literal[3, 4, 5] = 3
     motor: Literal["legado", "basico", "crag"] = "legado"
+    reranking: bool = False
 
     @field_validator("empresa_id", mode="before")
     @classmethod
@@ -142,6 +144,13 @@ class ConsultaEntrada(BaseModel):
         """Rechaza bool, cadenas, flotantes, nulos y valores fuera de 3, 4 o 5."""
         if type(valor) is not int or valor not in TOP_K_PERMITIDOS:
             raise ValueError("top_k debe ser un entero: 3, 4 o 5.")
+        return valor
+
+    @field_validator("reranking", mode="before")
+    @classmethod
+    def _reranking_estricto(cls, valor: object) -> bool:
+        if type(valor) is not bool:
+            raise ValueError("reranking debe ser un booleano.")
         return valor
 
     @field_validator("pregunta")
@@ -478,6 +487,7 @@ def crear_aplicacion() -> FastAPI:
     )
     aplicacion.add_api_route("/api/pipeline/grafos", grafos_pipeline, methods=["GET"])
     aplicacion.add_api_route("/api/evaluacion/comparativa", comparativa_empresa, methods=["GET"])
+    aplicacion.add_api_route("/api/evaluacion/reranking", evaluacion_reranking_persistida, methods=["GET"])
     aplicacion.add_api_route("/api/evaluacion/comparativa", ejecutar_comparativa_api, methods=["POST"])
     aplicacion.add_api_route(
         "/api/aislamiento",
@@ -575,6 +585,8 @@ async def consultar(entrada: ConsultaEntrada) -> ConsultaRespuesta:
     """Ejecuta el motor pedido fuera del event loop y oculta fragmentos ajenos."""
     if entrada.motor in {"basico", "crag"} and entrada.top_k != 4:
         raise ErrorAPI(422, "Los sistemas de referencia usan Top-K fijo 4.")
+    if entrada.reranking and entrada.motor != "crag":
+        raise ErrorAPI(422, "El reranking solo puede solicitarse con Corrective RAG.")
     try:
         resultado, metadatos, traza = await run_in_threadpool(
             _consultar,
@@ -582,6 +594,7 @@ async def consultar(entrada: ConsultaEntrada) -> ConsultaRespuesta:
             entrada.pregunta,
             entrada.top_k,
             entrada.motor,
+            entrada.reranking,
         )
     except ErrorAPI:
         raise
@@ -589,6 +602,25 @@ async def consultar(entrada: ConsultaEntrada) -> ConsultaRespuesta:
         raise ErrorAPI(503, _detalle_seguro(exc)) from None
     respuesta = _respuesta_consulta(resultado, entrada.top_k, metadatos)
     return respuesta.model_copy(update={"motor": entrada.motor, "traza": traza})
+
+
+async def evaluacion_reranking_persistida() -> dict[str, Any]:
+    """Lee la evaluación ya escrita. No ejecuta PostgreSQL, Gemini ni Tavily."""
+    from src.config import RAIZ_PROYECTO
+
+    ruta = RAIZ_PROYECTO / "evidencias" / "resultados_reranking.json"
+    if not ruta.is_file():
+        return {
+            "estado": "no_disponible",
+            "aviso": "No hay una evaluación de reranking persistida. No se inventan métricas.",
+        }
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ErrorAPI(503, "No se pudo leer la evaluación de reranking.") from exc
+    if not isinstance(datos, dict):
+        raise ErrorAPI(503, "La evaluación de reranking persistida no es válida.")
+    return datos
 
 
 async def grafos_pipeline() -> dict[str, Any]:
@@ -1167,6 +1199,7 @@ def _consultar(
     pregunta: str,
     top_k: int,
     motor: str = "legado",
+    reranking: bool = False,
 ) -> tuple[object, dict[tuple[str, int], object], dict[str, Any] | None]:
     from src.portal_v3 import traza_basica, traza_crag
     from src.rag import responder, responder_basico
@@ -1176,7 +1209,7 @@ def _consultar(
             resultado = responder_basico(empresa_id, pregunta)
             traza: dict[str, Any] | None = traza_basica(resultado.pipeline)
         elif motor == "crag":
-            crudo = _ejecutar_crag_real(empresa_id, pregunta)
+            crudo = _ejecutar_crag_real(empresa_id, pregunta, reranking=reranking)
             traza = traza_crag(crudo)
             resultado = _vista_crag(crudo)
         else:
@@ -1201,11 +1234,16 @@ def _consultar(
     return resultado, metadatos, traza
 
 
-def _ejecutar_crag_real(empresa_id: int, pregunta: str) -> object:
+def _ejecutar_crag_real(empresa_id: int, pregunta: str, *, reranking: bool = False) -> object:
     from src.crag.grafo import CragError, ejecutar_crag
 
     try:
-        return ejecutar_crag(empresa_id, pregunta, permitir_servicios_reales=True)
+        return ejecutar_crag(
+            empresa_id,
+            pregunta,
+            permitir_servicios_reales=True,
+            reranking=reranking,
+        )
     except CragError as exc:
         raise ErrorAPI(503, "No se pudo ejecutar Corrective RAG.") from exc
 
