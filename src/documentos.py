@@ -13,7 +13,12 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Sequence
 
-from src.config import BASE_DATOS_ESPERADA, ConfiguracionError, rol_de_empresa
+from src.config import (
+    BASE_DATOS_ESPERADA,
+    BASES_DATOS_PROHIBIDAS,
+    ConfiguracionError,
+    rol_de_empresa,
+)
 from src.database import ErrorConexion, conexion_empresa
 
 CONSULTA_IDENTIDAD = "SELECT current_user, current_database()"
@@ -428,6 +433,7 @@ def _lectura(empresa_id: int) -> Iterator[Any]:
                     or len(fila) != 2
                     or fila[0] != rol
                     or fila[1] != BASE_DATOS_ESPERADA
+                    or fila[1] in BASES_DATOS_PROHIBIDAS
                 ):
                     raise DocumentosError(
                         "La sesión no corresponde a la empresa solicitada."

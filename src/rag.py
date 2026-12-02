@@ -36,6 +36,8 @@ from src.retrieval import (
 
 SIN_INFORMACION = "No tengo esa información."
 TOP_K = 3
+# Comparación homogénea con CRAG. No cambia el predeterminado de la API.
+TOP_K_REFERENCIA = 4
 TEMPERATURA = 0.0
 
 _PATRON_PROYECTO = re.compile(r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$")
@@ -126,6 +128,16 @@ class RespuestaRag:
     fuentes: tuple[FuenteCitada, ...]
     duracion_s: float
     pipeline: Pipeline | None = None
+
+
+def responder_basico(empresa_id: int, pregunta: str) -> RespuestaRag:
+    """RAG básico de referencia: recupera exactamente cuatro fragmentos.
+
+    Usa el mismo corpus, embeddings, modelo generativo y validación de citas
+    que el resto del proyecto. No evalúa relevancia, no reescribe la consulta
+    y no busca en Internet.
+    """
+    return responder(empresa_id, pregunta, top_k=TOP_K_REFERENCIA)
 
 
 def responder(

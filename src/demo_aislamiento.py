@@ -23,7 +23,7 @@ _PATRON_TOKEN = re.compile(r"(ya29\.[A-Za-z0-9._\-]+|Bearer\s+\S+)", re.IGNORECA
 
 
 def main() -> None:
-    """Consulta a Hornos Alba y a Clínica Sonrisa, y verifica el aislamiento."""
+    """Consulta a EventHub y a Clínica Sonrisa, y verifica el aislamiento."""
     print("DEMOSTRACIÓN DE AISLAMIENTO MULTIEMPRESA")
     print("Tecnologías: PostgreSQL + pgvector + RLS + Gemini")
     print(f"Pregunta común: {PREGUNTA}")

@@ -208,7 +208,7 @@ class _CursorMemoria:
         self.siguiente_fragmento = 1
         self.consultas: list[str] = []
         self._filas: list[tuple[Any, ...]] = []
-        self.identidad = ("rag_admin", "rag_admin", "rag_chatbot", True)
+        self.identidad = ("rag_admin", "rag_admin", "rag_corrective", True)
 
     def __enter__(self) -> "_CursorMemoria":
         return self
@@ -898,9 +898,10 @@ def test_detecta_modificacion_inesperada_de_un_registro_ajeno(monkeypatch: pytes
 
 def test_rechaza_identidad_o_base_de_datos_incorrectas() -> None:
     for identidad in (
-        ("otro", "rag_admin", "rag_chatbot", True),
-        ("rag_admin", "otro", "rag_chatbot", True),
+        ("otro", "rag_admin", "rag_corrective", True),
+        ("rag_admin", "otro", "rag_corrective", True),
         ("rag_admin", "rag_admin", "rag_multitenant", True),
+        ("rag_admin", "rag_admin", "rag_chatbot", True),
     ):
         cursor = _CursorMemoria()
         cursor.identidad = identidad
@@ -948,8 +949,9 @@ def test_secuencias_inicial_adelantada_retrasada_y_sin_cambios() -> None:
 
 
 def test_no_imprime_datos_sensibles() -> None:
-    mensaje = _mensaje_sin_secreto(RuntimeError("password=secreto dbname=rag_chatbot"))
+    mensaje = _mensaje_sin_secreto(RuntimeError("password=secreto dbname=rag_corrective"))
     assert "secreto" not in mensaje
+    assert "rag_corrective" not in mensaje
     assert "rag_chatbot" not in mensaje
     assert "RuntimeError" in mensaje
 

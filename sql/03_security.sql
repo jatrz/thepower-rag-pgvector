@@ -1,10 +1,11 @@
 -- Aislamiento multiempresa de documentos y fragmentos mediante roles y RLS.
--- Ejecutar con psql, conectado a rag_chatbot como rag_admin:
---   psql -h 127.0.0.1 -p 5434 -U rag_admin -d rag_chatbot -f sql/03_security.sql
+-- Ejecutar con psql, conectado a rag_corrective como rag_admin:
+--   psql -h 127.0.0.1 -p 5435 -U rag_admin -d rag_corrective -f sql/03_security.sql
 --
--- No usar el puerto 5433 ni la base rag_multitenant: pertenecen a la instancia
--- anterior. La primera instrucción aborta si la base activa no es rag_chatbot,
--- antes de crear roles o cambiar permisos.
+-- No usar los puertos 5433 o 5434 ni las bases rag_multitenant o rag_chatbot:
+-- pertenecen a infraestructuras anteriores. La primera instrucción aborta si
+-- la base activa no es rag_corrective, antes de crear roles o cambiar permisos.
+-- No hay fallback hacia esas bases.
 -- Los roles se crean sin contraseña. La autenticación por contraseña fallará
 -- hasta configurarla fuera de este archivo, para no versionar secretos:
 --   \password rag_empresa_1
@@ -18,14 +19,15 @@
 -- Comprueba la base de datos antes de crear roles, conceder permisos o activar RLS.
 DO $$
 BEGIN
-    IF current_database() = 'rag_multitenant' THEN
+    IF current_database() IN ('rag_multitenant', 'rag_chatbot') THEN
         RAISE EXCEPTION
-            'Rechazado: rag_multitenant pertenece a la infraestructura anterior. Este script solo puede ejecutarse en rag_chatbot.';
+            'Rechazado: % pertenece a una infraestructura anterior. Este script solo puede ejecutarse en rag_corrective. No hay fallback.',
+            current_database();
     END IF;
 
-    IF current_database() <> 'rag_chatbot' THEN
+    IF current_database() <> 'rag_corrective' THEN
         RAISE EXCEPTION
-            'Ejecute este script en rag_chatbot, no en %',
+            'Ejecute este script en rag_corrective, no en %',
             current_database();
     END IF;
 
@@ -100,9 +102,15 @@ ALTER ROLE rag_empresa_3
 -- Segunda comprobación de seguridad dentro de la transacción.
 DO $$
 BEGIN
-    IF current_database() <> 'rag_chatbot' THEN
+    IF current_database() IN ('rag_multitenant', 'rag_chatbot') THEN
         RAISE EXCEPTION
-            'Ejecute este script en rag_chatbot, no en %',
+            'Rechazado: % pertenece a una infraestructura anterior. Este script solo puede ejecutarse en rag_corrective. No hay fallback.',
+            current_database();
+    END IF;
+
+    IF current_database() <> 'rag_corrective' THEN
+        RAISE EXCEPTION
+            'Ejecute este script en rag_corrective, no en %',
             current_database();
     END IF;
 
@@ -147,7 +155,7 @@ REVOKE CREATE ON SCHEMA public
 
 -- Conexión y lectura mínima. No se concede INSERT, UPDATE, DELETE ni TRUNCATE.
 -- empresas permanece sin acceso directo para los roles de empresa.
-GRANT CONNECT ON DATABASE rag_chatbot
+GRANT CONNECT ON DATABASE rag_corrective
     TO rag_empresa_1, rag_empresa_2, rag_empresa_3;
 GRANT USAGE ON SCHEMA public
     TO rag_empresa_1, rag_empresa_2, rag_empresa_3;

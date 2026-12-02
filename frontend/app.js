@@ -31,10 +31,24 @@
     nodo.append(nucleo.icono(nodo.dataset.icono));
   });
 
+  function ajustarCabecera() {
+    const cabecera = document.querySelector(".cabecera");
+    if (cabecera) {
+      document.documentElement.style.setProperty("--alto-cabecera", cabecera.offsetHeight + "px");
+    }
+  }
+
   function mostrar(nombre) {
     estado.seccion = nombre;
     Object.keys(secciones).forEach(function (clave) {
       secciones[clave].hidden = clave !== nombre;
+    });
+    ajustarCabecera();
+    window.requestAnimationFrame(function () {
+      const destino = secciones[nombre];
+      const alto = document.querySelector(".cabecera").offsetHeight;
+      const arriba = destino.getBoundingClientRect().top + window.scrollY - alto - 8;
+      window.scrollTo({ top: Math.max(0, arriba), left: 0, behavior: "auto" });
     });
     botones.forEach(function (boton) {
       if (boton.dataset.seccion === nombre) {
@@ -58,6 +72,8 @@
     nucleo.anunciar("Sección " + nombre + " activa.");
   }
 
+  ajustarCabecera();
+  window.addEventListener("resize", ajustarCabecera);
   vistas.chat = window.ChatRAG.montar(secciones.chat, estado, {
     abrirDocumento: function (documentoId, numero) {
       estado.documentoActivo[estado.empresaId] = documentoId;
@@ -66,13 +82,18 @@
       vistas.conocimiento.abrir(documentoId);
     },
     verPipeline: function (entrada) {
-      estado.ejecucionActiva[estado.empresaId] = entrada.id;
+      vistas.pipeline.abrir(entrada);
       mostrar("pipeline");
     }
   });
   vistas.conocimiento = window.CatalogoRAG.montar(secciones.conocimiento, estado);
   vistas.pipeline = window.PipelineRAG.montar(secciones.pipeline, estado);
-  vistas.evaluacion = window.EvaluacionRAG.montar(secciones.evaluacion, estado);
+  vistas.evaluacion = window.EvaluacionRAG.montar(secciones.evaluacion, estado, {
+    verPipeline: function (entrada) {
+      vistas.pipeline.abrir(entrada);
+      mostrar("pipeline");
+    }
+  });
   botones.forEach(function (boton) {
     boton.addEventListener("click", function () {
       mostrar(boton.dataset.seccion);

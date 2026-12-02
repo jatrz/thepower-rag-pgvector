@@ -41,7 +41,12 @@ import numpy as np
 import psycopg
 from pgvector import Vector
 
-from src.config import BASE_DATOS_ESPERADA, USUARIO_ADMIN, ids_empresa
+from src.config import (
+    BASE_DATOS_ESPERADA,
+    BASES_DATOS_PROHIBIDAS,
+    USUARIO_ADMIN,
+    ids_empresa,
+)
 from src.contextual_chunking import (
     FragmentoContextual,
     construir_encabezado_contextual,
@@ -54,7 +59,7 @@ from src.extraction import DocumentoNormalizado, cargar_corpus
 
 EMPRESAS_ESPERADAS = MappingProxyType(
     {
-        1: "Hornos Alba",
+        1: "EventHub",
         2: "Clínica Sonrisa",
         3: "Ruta Norte",
     }
@@ -470,6 +475,12 @@ def _exigir_rol_administrativo(cursor: psycopg.Cursor[tuple[Any, ...]]) -> None:
     if fila is None:
         raise IngestaError("No se pudo identificar el rol de la conexión.")
     usuario, sesion, base_datos, puede_escribir = fila
+    if base_datos in BASES_DATOS_PROHIBIDAS:
+        raise IngestaError(
+            "La ingesta solo puede ejecutarse con la identidad administrativa "
+            "sobre la base de datos prevista. "
+            f"{base_datos} pertenece a una infraestructura anterior y no hay fallback."
+        )
     if (
         usuario != USUARIO_ADMIN
         or sesion != USUARIO_ADMIN

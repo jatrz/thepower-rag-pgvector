@@ -1,6 +1,7 @@
 # Dependencias del asistente RAG multiempresa.
 # Verificado con Python 3.14.4. Los embeddings se calculan solo en CPU.
-# No se usan LangChain ni LlamaIndex.
+# No se usa LlamaIndex. LangGraph orquesta únicamente Corrective RAG;
+# no sustituye la recuperación, los embeddings ni el SDK de Gemini.
 #
 # El índice adicional es necesario para la build CPU de PyTorch.
 # El wheel torch de PyPI para Linux arrastra CUDA y paquetes NVIDIA;
@@ -14,6 +15,10 @@ torch==2.15.0+cpu
 numpy==2.4.2
 python-dotenv==1.2.4
 google-genai==3.6.1
+langgraph==1.2.24
+# SDK oficial de Tavily. No es el paquete no relacionado `tavily`.
+tavily-python==0.8.5
+tiktoken==0.14.0
 pytest==9.2.0
 # Cliente que Starlette 1.10 usa en TestClient. No sustituye al resto del archivo.
 httpx2==2.16.2

@@ -26,12 +26,13 @@ RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 RUTA_ENV = RAIZ_PROYECTO / ".env"
 
 USUARIO_ADMIN = "rag_admin"
-BASE_DATOS_ESPERADA = "rag_chatbot"
-PUERTO_ESPERADO = 5434
+BASE_DATOS_ESPERADA = "rag_corrective"
+PUERTO_ESPERADO = 5435
 HOST_ESPERADO = "127.0.0.1"
-# Infraestructura de la versión anterior. Se rechaza aunque el resto coincida.
-BASE_DATOS_PROHIBIDA = "rag_multitenant"
-PUERTO_PROHIBIDO = 5433
+# Instancias anteriores. Se rechazan aunque el resto de la configuración coincida.
+# No existe un destino alternativo ni un fallback entre versiones.
+BASES_DATOS_PROHIBIDAS = frozenset({"rag_multitenant", "rag_chatbot"})
+PUERTOS_PROHIBIDOS = frozenset({5433, 5434})
 _NOMBRES_SECRETOS = (
     "POSTGRES_PASSWORD",
     "RAG_EMPRESA_1_PASSWORD",
@@ -260,10 +261,12 @@ def _validar_host(variable: str, host: str) -> None:
 def _validar_puerto_destino(variable: str, puerto: int) -> None:
     if type(puerto) is not int:
         _rechazar(f"{variable} debe ser el puerto entero {PUERTO_ESPERADO}.")
-    if puerto == PUERTO_PROHIBIDO:
+    if puerto in PUERTOS_PROHIBIDOS:
+        anteriores = ", ".join(str(valor) for valor in sorted(PUERTOS_PROHIBIDOS))
         _rechazar(
-            f"{variable} no puede ser {PUERTO_PROHIBIDO}: pertenece a la "
-            f"infraestructura anterior. Debe ser {PUERTO_ESPERADO}."
+            f"{variable} no puede ser {puerto}: pertenece a una "
+            f"infraestructura anterior ({anteriores}). "
+            f"Debe ser {PUERTO_ESPERADO}. No hay fallback."
         )
     if puerto != PUERTO_ESPERADO:
         _rechazar(f"{variable} debe ser {PUERTO_ESPERADO}, no {puerto}.")
@@ -272,10 +275,12 @@ def _validar_puerto_destino(variable: str, puerto: int) -> None:
 def _validar_base_datos(variable: str, base_datos: str) -> None:
     if type(base_datos) is not str:
         _rechazar(f"{variable} debe ser {BASE_DATOS_ESPERADA!r}.")
-    if base_datos == BASE_DATOS_PROHIBIDA:
+    if base_datos in BASES_DATOS_PROHIBIDAS:
+        anteriores = ", ".join(sorted(BASES_DATOS_PROHIBIDAS))
         _rechazar(
-            f"{variable} no puede ser {BASE_DATOS_PROHIBIDA!r}: pertenece a la "
-            f"infraestructura anterior. Debe ser {BASE_DATOS_ESPERADA!r}."
+            f"{variable} no puede ser {base_datos!r}: pertenece a una "
+            f"infraestructura anterior ({anteriores}). "
+            f"Debe ser {BASE_DATOS_ESPERADA!r}. No hay fallback."
         )
     if base_datos != BASE_DATOS_ESPERADA:
         _rechazar(
@@ -290,9 +295,9 @@ def _rechazar(mensaje: str) -> None:
 def _ocultar_secretos(mensaje: str) -> str:
     publicos = {
         BASE_DATOS_ESPERADA,
-        BASE_DATOS_PROHIBIDA,
+        *BASES_DATOS_PROHIBIDAS,
         str(PUERTO_ESPERADO),
-        str(PUERTO_PROHIBIDO),
+        *(str(puerto) for puerto in PUERTOS_PROHIBIDOS),
         HOST_ESPERADO,
         USUARIO_ADMIN,
         *ROLES_POR_EMPRESA.values(),

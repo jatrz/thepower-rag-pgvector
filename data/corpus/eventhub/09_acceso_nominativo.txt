@@ -1,0 +1,18 @@
+EMPRESA: EventHub
+TITULO: Acceso nominativo simulado
+IDENTIFICADOR: eh-acceso-nominativo
+VERSION: 1.0
+CATEGORIA: acceso
+NATURALEZA: contenido simulado con fines académicos. No es un protocolo oficial de control de accesos.
+
+1. VALIDACION
+
+La entrada nominativa se valida en el torno simulado EH-TORNO. La validación compara el codigo de la entrada con el id_pedido y con el correo asociado.
+
+2. CIERRE DEL CAMBIO
+
+Cuando el torno simulado EH-TORNO registra la validación, el cambio de fecha o de evento queda cerrado. Esta regla operativa no modifica el plazo general descrito en las políticas reutilizadas.
+
+3. LIMITE DEL PROTOCOLO
+
+El protocolo no indica lineas de transporte, aforos oficiales ni articulos de la normativa de consumo. Tampoco autoriza el ingreso en un recinto real.

@@ -39,7 +39,7 @@ _PENSIONES = (
 def _entrada(**cambios: object) -> dict[str, object]:
     base: dict[str, object] = {
         "empresa_id": 1,
-        "empresa_nombre": "Hornos Alba",
+        "empresa_nombre": "EventHub",
         "documento_id": "ha-prueba",
         "titulo": "Prueba",
         "version": "1.0",
@@ -60,7 +60,7 @@ def _escribir_manifiesto(directorio: Path, entradas: list[dict[str, object]]) ->
 
 def _documento_txt(cuerpo: str = "1. ÁMBITO\n\nTexto de prueba con ñ y 30 %.\n") -> str:
     return (
-        "EMPRESA: Hornos Alba\n"
+        "EMPRESA: EventHub\n"
         "TITULO: Prueba\n"
         "IDENTIFICADOR: ha-prueba\n"
         "VERSION: 1.0\n"
@@ -189,35 +189,24 @@ def test_enlace_simbolico_fuera(tmp_path: Path) -> None:
     assert "no leer el secreto" not in str(exc.value)
 
 
-def test_extrae_markdown_txt_y_pdf_del_corpus() -> None:
+def test_extrae_markdown_y_txt_del_corpus() -> None:
     documentos = {documento.metadatos.documento_id: documento for documento in cargar_corpus()}
-    turnos = documentos["ha-turnos"]
-    assert turnos.metadatos.formato == "markdown"
-    assert turnos.numero_paginas is None
-    assert [seccion.titulo for seccion in turnos.secciones] == [
-        "Turnos y pausa",
-        "Planificación y cambios",
-        "Noches y fichaje",
-        "Festivos",
-    ]
-    assert all(seccion.nivel == 2 for seccion in turnos.secciones)
-    assert all(seccion.pagina_inicio is None for seccion in turnos.secciones)
-    assert "veinte minutos" in turnos.texto
+    politicas = documentos["eh-politicas"]
+    assert politicas.metadatos.formato == "markdown"
+    assert politicas.metadatos.origen == "existente"
+    assert politicas.numero_paginas is None
+    assert "Devoluciones" in [seccion.titulo for seccion in politicas.secciones]
+    assert all(seccion.nivel == 2 for seccion in politicas.secciones)
+    assert all(seccion.pagina_inicio is None for seccion in politicas.secciones)
+    assert "7 días naturales" in politicas.texto
+    assert "documento interno ficticio" not in politicas.texto
 
-    gastos = documentos["ha-gastos-desplazamientos"]
-    assert gastos.metadatos.formato == "txt"
-    assert gastos.secciones[0].titulo == "1. ÁMBITO"
-    assert gastos.secciones[0].nivel == 1
-    assert "cero coma veintiséis euros" in gastos.texto
-
-    vacaciones = documentos["ha-vacaciones"]
-    assert vacaciones.metadatos.formato == "pdf"
-    assert vacaciones.numero_paginas == 1
-    assert vacaciones.secciones[0].titulo == "1. Ámbito y finalidad"
-    assert vacaciones.secciones[0].pagina_inicio == 1
-    assert vacaciones.secciones[0].pagina_fin == 1
-    assert "Identificador documental" not in vacaciones.texto
-    assert "documento interno ficticio" not in vacaciones.texto
+    acceso = documentos["eh-acceso-nominativo"]
+    assert acceso.metadatos.formato == "txt"
+    assert acceso.metadatos.origen == "nuevo"
+    assert acceso.secciones[0].titulo == "1. VALIDACION"
+    assert acceso.secciones[0].nivel == 1
+    assert "EH-TORNO" in acceso.texto
 
 
 def test_pdf_corrupto(tmp_path: Path) -> None:
@@ -265,17 +254,17 @@ def test_normalizacion_unicode_y_parrafos() -> None:
 
 
 def test_metadatos_internos_contradictorios(tmp_path: Path) -> None:
-    texto = _documento_txt().replace("EMPRESA: Hornos Alba", "EMPRESA: Clínica Sonrisa")
+    texto = _documento_txt().replace("EMPRESA: EventHub", "EMPRESA: Clínica Sonrisa")
     (tmp_path / "prueba.txt").write_text(texto, encoding="utf-8")
     metadatos = cargar_manifiesto(_escribir_manifiesto(tmp_path, [_entrada()]))[0]
     with pytest.raises(ExtraccionError, match="contradictorios") as exc:
         extraer_documento(metadatos, tmp_path)
-    assert metadatos.empresa_nombre == "Hornos Alba"
+    assert metadatos.empresa_nombre == "EventHub"
     assert "Clínica Sonrisa" not in str(exc.value)
 
 
 def test_sha256_reproducible() -> None:
-    documento = next(item for item in cargar_corpus() if item.metadatos.documento_id == "ha-turnos")
+    documento = next(item for item in cargar_corpus() if item.metadatos.documento_id == "eh-politicas")
     ruta = _CORPUS / documento.metadatos.ruta
     esperado = hashlib.sha256(ruta.read_bytes()).hexdigest()
     assert documento.sha256 == esperado
@@ -298,7 +287,7 @@ def test_independencia_del_directorio_de_trabajo(monkeypatch: pytest.MonkeyPatch
     monkeypatch.chdir(tmp_path)
     documentos = cargar_corpus()
     assert len(documentos) == 16
-    assert cargar_manifiesto()[0].ruta.startswith("hornos_alba/")
+    assert cargar_manifiesto()[0].ruta.startswith("eventhub/")
 
 
 def test_determinismo() -> None:
@@ -319,10 +308,10 @@ def test_corpus_real_conserva_origen_y_reglas() -> None:
         assert documento.metadatos.documento_id
         assert documento.sha256
     assert por_empresa == {1: 10, 2: 3, 3: 3}
-    assert por_formato == {"pdf": 4, "markdown": 10, "txt": 2}
+    assert por_formato == {"pdf": 0, "markdown": 15, "txt": 1}
 
     por_id = {documento.metadatos.documento_id: documento for documento in documentos}
-    for nombre in ("hornos_alba.json", "clinica_sonrisa.json", "ruta_norte.json"):
+    for nombre in ("clinica_sonrisa.json", "ruta_norte.json"):
         datos = json.loads((_DATOS / nombre).read_text(encoding="utf-8"))
         for original in datos["documentos"]:
             extraido = por_id[original["id"]]
@@ -330,7 +319,9 @@ def test_corpus_real_conserva_origen_y_reglas() -> None:
             for parrafo in original["contenido"].split("\n\n"):
                 assert normalizar_texto(parrafo).replace("\n", " ") in plano
 
-    assert "veintitrés días laborables" in por_id["ha-vacaciones"].texto
+    assert "7 días naturales" in por_id["eh-politicas"].texto
+    assert por_id["eh-politicas"].metadatos.origen == "existente"
+    assert por_id["eh-faq"].metadatos.origen == "nuevo"
     unidos = "\n".join(documento.texto for documento in documentos)
     for documento in documentos:
         menciona = "guarder" in documento.texto.lower() or "escuela infantil" in documento.texto.lower()

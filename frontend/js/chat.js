@@ -5,12 +5,34 @@
   const nucleo = raiz.NucleoRAG;
   const fragmentos = raiz.FragmentosRAG;
 
+  function enlaceExterno(fuente) {
+    const enlace = document.createElement("a");
+    enlace.className = "fuente-externa";
+    enlace.href = fuente.url;
+    enlace.textContent = fuente.titulo || fuente.url;
+    enlace.rel = "noopener noreferrer";
+    enlace.target = "_blank";
+    return enlace;
+  }
+
+  function listaExterna(fuentes) {
+    const lista = document.createElement("ol");
+    lista.className = "citas-externas";
+    fuentes.forEach(function (fuente) {
+      const item = document.createElement("li");
+      item.append(enlaceExterno(fuente));
+      lista.append(item);
+    });
+    return lista;
+  }
+
   function evidencias(entrada, acciones) {
     const seccion = nucleo.crear("section", "evidencias");
+    const citas = contratos.clasificarCitas(entrada);
     const cifras = nucleo.crear("div", "resumen-consulta");
     [
       ["Fragmentos recuperados", entrada.fragmentos.length],
-      ["Fuentes citadas", entrada.fuentes.length],
+      ["Fuentes citadas", citas.totalCitadas],
       ["Fragmentos ajenos", entrada.ajenos],
       ["Top-K utilizado", entrada.topK],
       ["Duración", nucleo.formatearDuracion(entrada.duracion)]
@@ -19,17 +41,53 @@
       dato.append(nucleo.crear("span", "", par[0]), nucleo.crear("strong", "", String(par[1])));
       cifras.append(dato);
     });
+    const internas = nucleo.crear("div", "fuentes-internas");
+    internas.append(nucleo.crear("h4", "", "Fuentes internas citadas"));
+    internas.append(nucleo.crear("p", "nota", "Citadas: " + citas.internas.length + ". No se cuentan como cita los fragmentos solo recuperados."));
     const rejilla = nucleo.crear("div", "lista-evidencias");
     if (!entrada.fragmentos.length) {
-      rejilla.append(nucleo.crear("p", "vacio", "Esta respuesta no recuperó fragmentos."));
+      rejilla.append(nucleo.crear("p", "vacio", "Esta respuesta no recuperó fragmentos internos."));
     }
+    let irrelevantes = 0;
     entrada.fragmentos.forEach(function (fragmento) {
-      rejilla.append(fragmentos.crear(fragmentos.desdeApi(fragmento, {
-        citado: contratos.esFuenteCitada(fragmento, entrada.fuentes),
+      const citado = contratos.esFuenteCitada(fragmento, citas.internas);
+      const relevante = contratos.relevanciaDeFragmento(entrada.traza, fragmento);
+      if (relevante === false) {
+        irrelevantes += 1;
+      }
+      const tarjeta = fragmentos.crear(fragmentos.desdeApi(fragmento, {
+        citado: citado,
+        insignia: relevante === false ? "Fragmento irrelevante" : citado ? "Fuente citada" : "Recuperado no citado",
         onAbrir: function () { acciones.abrirDocumento(fragmento.documento_id, fragmento.numero); }
-      })));
+      }));
+      tarjeta.classList.add("fuente-interna");
+      if (relevante === false) {
+        tarjeta.classList.add("irrelevante");
+      }
+      if (entrada.traza && Array.isArray(entrada.traza.evaluaciones)) {
+        tarjeta.append(nucleo.crear("p", "meta", relevante === false ? "Fragmento interno irrelevante. No es una fuente citada." : "Relevancia Gemini: " + contratos.etiquetaRelevancia(relevante) + "."));
+      }
+      rejilla.append(tarjeta);
     });
-    seccion.append(cifras, rejilla);
+    if (irrelevantes) {
+      internas.append(nucleo.crear("p", "meta", irrelevantes === 1 ? "1 fragmento interno irrelevante." : irrelevantes + " fragmentos internos irrelevantes."));
+    }
+    internas.append(rejilla);
+    const externas = nucleo.crear("div", "fuentes-externas");
+    externas.append(nucleo.crear("h4", "", "Fuentes externas citadas"));
+    if (!citas.externasCitadas.length) {
+      externas.append(nucleo.crear("p", "vacio", "Esta respuesta no cita fuentes externas."));
+    } else {
+      externas.append(listaExterna(citas.externasCitadas));
+    }
+    externas.append(nucleo.crear("h4", "", "Resultados recuperados no citados"));
+    if (!citas.externasNoCitadas.length) {
+      externas.append(nucleo.crear("p", "nota", "No hay resultados externos recuperados sin citar."));
+    } else {
+      externas.append(nucleo.crear("p", "nota", "Estos resultados no se contabilizan como citas."));
+      externas.append(listaExterna(citas.externasNoCitadas));
+    }
+    seccion.append(cifras, internas, externas);
     return seccion;
   }
 
@@ -70,6 +128,34 @@
     if (entrada.rol === "asistente" && entrada.texto === contratos.SIN_INFORMACION) {
       cuerpo.append(nucleo.crear("p", "nota", "No se atribuyen fuentes cuando no hay información recuperable."));
     }
+    if (entrada.traza && entrada.traza.errores && entrada.traza.errores.length) {
+      cuerpo.append(nucleo.crear("p", "error", "Error de ejecución: " + entrada.traza.errores.join(", ") + ". No es una abstención silenciosa."));
+    } else if (entrada.traza && entrada.traza.abstencion === true) {
+      cuerpo.append(nucleo.crear("p", "nota", "Abstención explícita. No se ha inventado una respuesta."));
+    }
+    if (entrada.traza && entrada.traza.reescritura) {
+      const reescritura = entrada.traza.reescritura;
+      const textoReescritura = reescritura.estado === "rechazada"
+        ? "Reescritura rechazada. La consulta rechazada no se conserva."
+        : reescritura.estado === "aceptada" && reescritura.consulta
+          ? "Consulta reescrita: " + reescritura.consulta
+          : reescritura.estado === "no_aplicable"
+            ? "Reescritura no aplicable al RAG básico."
+            : "Reescritura no ejecutada.";
+      cuerpo.append(nucleo.crear("p", "nota", textoReescritura));
+    }
+    const citasExternas = contratos.clasificarCitas(entrada).externasCitadas;
+    if (citasExternas.length) {
+      const lista = document.createElement("ol");
+      lista.className = "citas-externas";
+      citasExternas.forEach(function (fuente, indice) {
+        const item = document.createElement("li");
+        item.append(enlaceExterno(fuente));
+        item.setAttribute("aria-label", "Fuente externa citada " + (indice + 1));
+        lista.append(item);
+      });
+      cuerpo.append(lista);
+    }
     if (entrada.fuentes && entrada.fuentes.length) {
       const citas = nucleo.crear("div", "citas");
       entrada.fuentes.forEach(function (fuente) {
@@ -109,6 +195,38 @@
     const complemento = nucleo.crear("p", "intro-texto", "Consulta la documentación corporativa y obtén respuestas fundamentadas en fuentes verificables.");
     intro.append(titulo, claim, complemento);
     const controles = nucleo.crear("div", "controles-chat");
+    estado.motor = estado.motor || "crag";
+    estado.topK = 4;
+    const motor = nucleo.crear("div", "control-motor");
+    const selectorMotor = document.createElement("select");
+    selectorMotor.setAttribute("aria-label", "Sistema de respuesta");
+    [
+      ["crag", "Corrective RAG"],
+      ["basico", "RAG básico"]
+    ].forEach(function (par) {
+      const opcion = document.createElement("option");
+      opcion.value = par[0];
+      opcion.textContent = par[1];
+      opcion.selected = estado.motor === par[0];
+      selectorMotor.append(opcion);
+    });
+    const descripcion = nucleo.crear("p", "nota descripcion-topk", "");
+    function textoMotor(motor) {
+      if (motor === "crag") {
+        return "Corrective RAG recupera los 4 fragmentos más similares, evalúa su relevancia y puede reescribir la consulta y buscar fuera antes de generar.";
+      }
+      return "RAG básico recupera los 4 fragmentos más similares y genera. No evalúa relevancia, no reescribe y no busca en Internet.";
+    }
+    function actualizarMotor() {
+      descripcion.textContent = textoMotor(estado.motor);
+    }
+    selectorMotor.addEventListener("change", function () {
+      estado.motor = selectorMotor.value;
+      estado.topK = 4;
+      actualizarMotor();
+    });
+    actualizarMotor();
+    motor.append(nucleo.crear("span", "control-etiqueta", "Sistema"), selectorMotor);
     const topk = nucleo.crear("div", "control-topk");
     const ayuda = nucleo.crear("span", "ayuda-topk");
     const info = nucleo.crear("button", "boton-icono ayuda-boton");
@@ -116,26 +234,17 @@
     info.setAttribute("aria-label", "Qué significa Top-K");
     info.setAttribute("aria-describedby", "ayuda-topk-texto");
     info.append(nucleo.icono("info"));
-    const globo = nucleo.crear("span", "globo", "Número de fragmentos documentales que se recuperan mediante similitud semántica para proporcionar contexto al modelo de lenguaje.");
+    const globo = nucleo.crear("span", "globo", "Los sistemas de referencia recuperan siempre los cuatro fragmentos más similares. No es un control variable.");
     globo.id = "ayuda-topk-texto";
     globo.setAttribute("role", "tooltip");
     ayuda.append(info, globo);
-    const descripcion = nucleo.crear("p", "nota descripcion-topk", "");
-    function describir(valor) {
-      descripcion.textContent = "Recuperar los " + valor + " fragmentos más similares a la pregunta.";
-    }
-    describir(estado.topK);
-    const grupo = nucleo.segmento([3, 4, 5].map(function (valor) {
-      return { valor: valor, texto: String(valor) };
-    }), estado.topK, function (valor) {
-      estado.topK = valor;
-      describir(valor);
-    }, "Top-K");
-    topk.append(nucleo.crear("span", "control-etiqueta", "Top-K"), ayuda, grupo);
+    const fijo = nucleo.crear("strong", "topk-fijo", "4");
+    fijo.setAttribute("aria-label", "Top-K fijo 4");
+    topk.append(nucleo.crear("span", "control-etiqueta", "Top-K"), ayuda, fijo);
     const nueva = nucleo.crear("button", "secundario", "Nueva conversación");
     nueva.type = "button";
     const linea = nucleo.crear("div", "controles-linea");
-    linea.append(topk, nueva);
+    linea.append(motor, topk, nueva);
     controles.append(linea, descripcion);
     const columna = nucleo.crear("div", "chat-principal");
     const conversacion = nucleo.crear("div", "conversacion");
@@ -190,11 +299,18 @@
 
     function pintarSugerencias() {
       nucleo.limpiar(sugerencias);
-      contratos.sugerenciasEmpresa(estado.empresaId).forEach(function (texto) {
-        const boton = nucleo.crear("button", "", texto);
+      const clasificadas = typeof contratos.sugerenciasClasificadas === "function"
+        ? contratos.sugerenciasClasificadas(estado.empresaId)
+        : contratos.sugerenciasEmpresa(estado.empresaId).map(function (texto) { return { texto: texto, categoria: "" }; });
+      clasificadas.forEach(function (item) {
+        const boton = nucleo.crear("button", "sugerencia", "");
         boton.type = "button";
+        if (item.categoria) {
+          boton.append(nucleo.crear("span", "meta", item.categoria));
+        }
+        boton.append(nucleo.crear("span", "", item.texto));
         boton.addEventListener("click", function () {
-          campo.value = texto;
+          campo.value = item.texto;
           ajustar();
           campo.focus();
         });
@@ -214,7 +330,7 @@
         evidenciaSeleccionada[estado.empresaId] = lista.length ? lista[lista.length - 1].id : null;
       }
       nucleo.limpiar(panel);
-      panel.append(nucleo.crear("h3", "", "Evidencias documentales"), selectorEvidencias);
+      panel.append(nucleo.crear("h3", "", "Evidencias y trazabilidad"), selectorEvidencias);
       nucleo.limpiar(selectorEvidencias);
       if (!lista.length) {
         const opcion = document.createElement("option");
@@ -291,7 +407,7 @@
         const datos = await nucleo.solicitar("/api/consulta", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ empresa_id: empresaId, pregunta: pregunta, top_k: topK })
+        body: JSON.stringify({ empresa_id: empresaId, pregunta: pregunta, top_k: 4, motor: estado.motor || "crag" })
         }, control.signal);
         if (!nucleo.vigente(estado, marca, empresaId)) {
           return;
@@ -312,6 +428,8 @@
           ajenos: datos.fragmentos_ajenos,
           duracion: datos.duracion_s,
           pipeline: datos.pipeline,
+          traza: datos.traza || null,
+          motor: datos.motor || estado.motor,
           pregunta: datos.pregunta,
           nombreEmpresa: datos.nombre_empresa,
           propios: datos.fragmentos_propios,

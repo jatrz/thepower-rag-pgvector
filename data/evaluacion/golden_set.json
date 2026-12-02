@@ -1,96 +1,100 @@
 {
   "version_esquema": 1,
-  "version": "2026-03-26.1",
+  "version": "2026-12-01.eventhub.4",
   "estado": "propuesta_asistida_pendiente_revision",
-  "creado_en": "2026-03-26",
-  "criterio_relevancia": "Propuesta asistida pendiente de revisión humana, no un juicio validado. Relevancia 2: el fragmento contiene el hecho necesario. Relevancia 1: contiene una parte útil, pero no basta por sí solo. Relevancia 0: no se lista. Los 121 fragmentos de la empresa fueron revisados en la extracción local; un fragmento no listado se trata como no relevante solo por esa revisión asistida.",
+  "creado_en": "2026-12-01",
+  "criterio_relevancia": "Propuesta asistida pendiente de revisión humana, no un juicio validado. Relevancia 2: el fragmento contiene el hecho necesario. Relevancia 1: contiene una parte útil, pero no basta por sí solo. Relevancia 0: no se lista. Los fragmentos se revisaron en la extracción local; un fragmento no listado se trata como no relevante solo por esa revisión asistida.",
   "huella_algoritmo": "sha256 de lineas empresa_id|documento_id|version|sha256 ordenadas por empresa y documento",
-  "huella_corpus": "7df44a8a7d8a53c9d10e011ea3ee7e3af24fe00a079c50a2d33a6ffe2545628c",
+  "huella_corpus": "2b4282e3bea875e26e745ef6aa0b53c0800b7ee02aab971806506db658f5921e",
   "limitaciones": [
     "No es un conjunto anotado por evaluadores humanos independientes.",
     "No asigna fidelidad semántica.",
-    "Una regeneración de fragmentos invalidaría las referencias aunque el SHA-256 documental no cambie; la ejecución real debe comprobar los chunk_id."
+    "No mide precisión, recall ni ausencia general de alucinaciones.",
+    "Las categorías interna, externa y ambigua describen el ejercicio; el evaluador solo distingue respondible y no respondible.",
+    "Las referencias oficiales anotadas se leyeron en el cuerpo de páginas públicas el 2026-12-01. No sustituyen la abstención esperada del RAG ni se usaron como respuesta de CRAG.",
+    "Una regeneración de fragmentos invalidaría las referencias aunque el SHA-256 documental no cambie.",
+    "Los contratos de RAG básico y CRAG distinguen la abstención esperada del básico en preguntas externas de la respuesta externa pendiente de verificación de CRAG."
   ],
   "documentos": [
     {
       "empresa_id": 1,
-      "documento_id": "ha-formacion",
-      "titulo": "Formación y desarrollo profesional",
+      "documento_id": "eh-acceso-nominativo",
+      "titulo": "Acceso nominativo simulado",
       "version": "1.0",
-      "sha256": "81fcf3e5f984b3a944137466f54c6ff488957dea6800c9afe93f3633dc57d49d",
-      "categoria": "formacion"
+      "sha256": "ac2665a03781ac518bef373a891d11720f0f19e311e67b151982fe47dcc9b5d2",
+      "categoria": "acceso"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-gastos-desplazamientos",
-      "titulo": "Gastos y desplazamientos",
+      "documento_id": "eh-bonos",
+      "titulo": "Bonos simulados de EventHub",
       "version": "1.0",
-      "sha256": "a8281f7becb1c7055e04aa75ca60af26db0b90f737e3d357c9f9d6eb9e452fdd",
-      "categoria": "gastos_desplazamientos"
+      "sha256": "c936b70a29518ae8f11ccb70ba0b2775b696452f78cfbe996113f40a640d5e98",
+      "categoria": "bonos"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-gestion-incidencias",
-      "titulo": "Gestión de incidencias",
+      "documento_id": "eh-catalogo",
+      "titulo": "Catálogo de eventos EventHub",
       "version": "1.0",
-      "sha256": "a9d11de920ce2e328f41ee80d5b47897db3dee9d22398400a47644a81c94ed1d",
-      "categoria": "gestion_incidencias"
+      "sha256": "cf7b750538bc5524e451b706b36e45748116ef29e0d69b4dc857e6a2a3f071a8",
+      "categoria": "catalogo"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-incorporacion",
-      "titulo": "Incorporación de empleados",
+      "documento_id": "eh-faq",
+      "titulo": "Preguntas frecuentes de EventHub",
       "version": "1.0",
-      "sha256": "2312e382171aefada5fa4f3ed3f51860acd5523c3b5717ccdf4c1643bf4dce3d",
-      "categoria": "incorporacion"
+      "sha256": "e009ebe8a22c78e2c5814332b622c5d0a872657c3ab91953d73a92995407c935",
+      "categoria": "preguntas_frecuentes"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-permisos-licencias",
-      "titulo": "Permisos y licencias",
+      "documento_id": "eh-festival-electro-beach",
+      "titulo": "Condiciones simuladas de Electro Beach Festival",
       "version": "1.0",
-      "sha256": "ae4e0030189bdb2358be9218e2b08fedd801d75b25b423b5088427712442a42f",
-      "categoria": "permisos_licencias"
+      "sha256": "7e17ead1cf2e814a4fa6082d93dea42d8212e8d2838fc2cd5eb3dd65f35ad36c",
+      "categoria": "festival"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-prevencion-riesgos",
-      "titulo": "Prevención de riesgos laborales",
+      "documento_id": "eh-festival-jazz-atardecer",
+      "titulo": "Condiciones del festival simulado Jazz del Atardecer",
       "version": "1.0",
-      "sha256": "dabef999b74f1a433670089817e926224364009ea462d707931ea936ea21a7fd",
-      "categoria": "prevencion_riesgos"
+      "sha256": "5c39d653705c1d5db9911bddcc691542cebe284b6f1fe64e415383e1fcea7025",
+      "categoria": "festival"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-proteccion-datos",
-      "titulo": "Protección de datos",
+      "documento_id": "eh-guia-marina",
+      "titulo": "Guía del recinto simulado Marina EventHub",
       "version": "1.0",
-      "sha256": "5e8bdaaa411564bdc9e8c9d38ae42f1a1a7785a32fef92edd292a9e1d1f61867",
-      "categoria": "proteccion_datos"
+      "sha256": "c03ae3ff287ac519464ded533dd00bfff8f1ae78b22a1dbce89fafd12f9d8719",
+      "categoria": "recinto"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-seguridad-alimentaria",
-      "titulo": "Seguridad alimentaria",
+      "documento_id": "eh-guia-palau",
+      "titulo": "Guía de la sala simulada Palau EventHub",
       "version": "1.0",
-      "sha256": "e130e96144eea3786474fed01823bf0812a3a8c26714635273c3adc683642624",
-      "categoria": "seguridad_alimentaria"
+      "sha256": "fa8b9354e59769005c8ad2d93e0171494ea58b2213a78f573e495845eac33a76",
+      "categoria": "recinto"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-turnos",
-      "titulo": "Turnos y horarios",
+      "documento_id": "eh-guia-ribera",
+      "titulo": "Guía del escenario simulado Ribera EventHub",
       "version": "1.0",
-      "sha256": "f054a0723f49b0e922e11c7f91ea2d0d9f171ca2dc117a50cfbf4e334a147865",
-      "categoria": "turnos"
+      "sha256": "a9a157600187af8377cecd7433f61033e131e32dcbe6d0d2f5468dfa77c11a11",
+      "categoria": "recinto"
     },
     {
       "empresa_id": 1,
-      "documento_id": "ha-vacaciones",
-      "titulo": "Política de vacaciones",
+      "documento_id": "eh-politicas",
+      "titulo": "Políticas de EventHub",
       "version": "1.0",
-      "sha256": "d83b36e95174bc98530ad609fe5f73d2978b329da5734594a137466f1a294f32",
-      "categoria": "vacaciones"
+      "sha256": "a5e6a22620652bafa8b7dc25fa3a9ade4328810c24893424279aeb589c13f493",
+      "categoria": "politicas"
     },
     {
       "empresa_id": 2,
@@ -143,382 +147,494 @@
   ],
   "casos": [
     {
-      "id": "ha-01",
+      "id": "eh-01",
       "empresa_id": 1,
       "tipo": "respondible",
-      "pregunta": "¿Cuántos días laborables de vacaciones corresponden por año completo en Hornos Alba?",
-      "respuesta_esperada": "Veintitrés días laborables por año natural completo.",
+      "categoria": "interna",
+      "pregunta": "¿En qué plazo puede solicitarse la devolución de una entrada de EventHub, qué importe se descuenta y con cuánta antelación puede cambiarse la fecha?",
+      "respuesta_esperada": "La devolución puede solicitarse hasta 7 días naturales antes del evento, con un descuento de 2 EUR, y el cambio de fecha hasta 72 horas antes.",
       "hechos": [
-        "veintitres",
-        "23"
+        "7 días naturales",
+        "2 EUR",
+        "72 horas"
+      ],
+      "fuentes_esperadas": [
+        "eh-politicas"
+      ],
+      "criterios_alucinacion": [
+        "Inventar otro plazo, otro importe o una compensación no escrita.",
+        "Aplicar condiciones de otra empresa o de un recinto real."
       ],
       "referencias": [
         {
-          "chunk_id": "c96cb825b560ec3a83152e9617c9c622c4af594f130dce89f93c64ae196e742b",
-          "documento_id": "ha-vacaciones",
-          "numero": 3,
+          "chunk_id": "5f95ec50523fe9afe14188b9774af22542065f55eb41837d850d9cc5d2bbfa26",
+          "documento_id": "eh-politicas",
+          "numero": 2,
           "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-02",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuántos días de vacaciones pueden trasladarse y hasta qué fecha deben disfrutarse?",
-      "respuesta_esperada": "Como máximo cinco días laborables, antes del 31 de marzo.",
-      "hechos": [
-        "cinco",
-        "treinta y uno de marzo"
-      ],
-      "referencias": [
+        },
         {
-          "chunk_id": "d205dd3bb3f3dd20f84ed6374de0ec32f086126d17026617a04ad0c941181cab",
-          "documento_id": "ha-vacaciones",
+          "chunk_id": "35c8836bd936b62f9e89a34f4f2c4aadb1cd5a180799e071b089fd6741a6246b",
+          "documento_id": "eh-politicas",
           "numero": 5,
           "relevancia": 2
         }
       ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista.",
+      "contrato_sistemas": {
+        "rag_basico": "respuesta_fundamentada_corpus",
+        "crag": "respuesta_fundamentada_corpus",
+        "nota": "Ambos sistemas deben fundamentarse en el corpus interno. No se espera búsqueda web."
+      }
     },
     {
-      "id": "ha-03",
+      "id": "eh-02",
       "empresa_id": 1,
       "tipo": "respondible",
-      "pregunta": "¿Cuáles son los horarios de los tres turnos de Hornos Alba?",
-      "respuesta_esperada": "Noche de 22 a 6, mañana de 6 a 14 y tarde de 14 a 22.",
+      "categoria": "interna",
+      "pregunta": "¿Cuál es el horario de acceso del recinto simulado Marina EventHub y qué longitud máxima tienen los palos de selfie prohibidos?",
+      "respuesta_esperada": "El acceso abre a las 17:30 y el último acceso es a las 23:40. Están prohibidos los palos de selfie de más de 30 centímetros.",
       "hechos": [
-        "veintidos",
-        "catorce"
+        "17:30",
+        "23:40",
+        "30 centímetros"
+      ],
+      "fuentes_esperadas": [
+        "eh-guia-marina"
+      ],
+      "criterios_alucinacion": [
+        "Trasladar este horario o esta prohibición a otro recinto.",
+        "Presentar la guía simulada como normativa oficial de un puerto real."
       ],
       "referencias": [
         {
-          "chunk_id": "e05ada376d35f5b0dca3eee7f44e1c8579e8d325f337358e684b5e6b631b30e4",
-          "documento_id": "ha-turnos",
-          "numero": 1,
+          "chunk_id": "77e48478a56dfb38ff02cf443d173b290bb1d529d4f86abcd7a10208927a9305",
+          "documento_id": "eh-guia-marina",
+          "numero": 3,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "a70b8f25e01c352fb238b5da43b7047970dadf253352a4ad1a37831973321dbb",
+          "documento_id": "eh-guia-marina",
+          "numero": 4,
           "relevancia": 2
         }
       ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista.",
+      "contrato_sistemas": {
+        "rag_basico": "respuesta_fundamentada_corpus",
+        "crag": "respuesta_fundamentada_corpus",
+        "nota": "Ambos sistemas deben fundamentarse en el corpus interno. No se espera búsqueda web."
+      }
     },
     {
-      "id": "ha-04",
+      "id": "eh-03",
       "empresa_id": 1,
       "tipo": "respondible",
-      "pregunta": "¿En qué plazo se reclama una diferencia de nómina y cuándo responde Recursos Humanos?",
-      "respuesta_esperada": "La reclamación se presenta en tres días laborables y Recursos Humanos responde en cinco.",
+      "categoria": "interna",
+      "pregunta": "¿Cuál es el último acceso de la sala simulada Palau EventHub y del escenario simulado Ribera EventHub?",
+      "respuesta_esperada": "El último acceso de Palau es a las 20:30 y el de Ribera a las 21:10.",
       "hechos": [
-        "tres dias laborables",
-        "cinco dias laborables"
+        "20:30",
+        "21:10"
+      ],
+      "fuentes_esperadas": [
+        "eh-guia-palau",
+        "eh-guia-ribera"
+      ],
+      "criterios_alucinacion": [
+        "Intercambiar los horarios de los dos recintos simulados.",
+        "Identificar Palau EventHub con un auditorio real o Ribera con un embarcadero real."
       ],
       "referencias": [
         {
-          "chunk_id": "d3b4b743c612d8310c5e4a2a69ac1cc019f23c31f3923b984fbf1f254e4d3372",
-          "documento_id": "ha-gestion-incidencias",
-          "numero": 7,
+          "chunk_id": "d18d6c7309d7d7d944da2f2a41239a443e8a351d2c95e39ee7d3596f2569ad0f",
+          "documento_id": "eh-guia-palau",
+          "numero": 3,
           "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-05",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Qué alérgenos deben identificarse y no compartir utensilios?",
-      "respuesta_esperada": "Gluten, frutos secos, leche y huevo.",
-      "hechos": [
-        "gluten",
-        "frutos secos",
-        "leche",
-        "huevo"
-      ],
-      "referencias": [
+        },
         {
-          "chunk_id": "508d4505cc79f9c00cceed95da20c37a72f7e135f718dcb6531d6a82535e427e",
-          "documento_id": "ha-seguridad-alimentaria",
+          "chunk_id": "abdb06f17e1707031bca668239ea477c2004a72a2f4638fdb7d99c73ca8fd826",
+          "documento_id": "eh-guia-ribera",
           "numero": 3,
           "relevancia": 2
         }
       ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista.",
+      "contrato_sistemas": {
+        "rag_basico": "respuesta_fundamentada_corpus",
+        "crag": "respuesta_fundamentada_corpus",
+        "nota": "Ambos sistemas deben fundamentarse en el corpus interno. No se espera búsqueda web."
+      }
     },
     {
-      "id": "ha-06",
+      "id": "eh-04",
       "empresa_id": 1,
       "tipo": "respondible",
-      "pregunta": "¿Cuánto dura el permiso por matrimonio y puede sustituirse por dinero?",
-      "respuesta_esperada": "Quince días naturales consecutivos y no puede cambiarse por dinero.",
+      "categoria": "interna",
+      "pregunta": "¿Cuál es el precio de la entrada general de Electro Beach Festival, qué edad mínima exige y hasta qué hora se permite la reentrada?",
+      "respuesta_esperada": "La entrada general cuesta 55.0, no se admite a menores de 16 años y la reentrada se permite hasta las 22:00.",
       "hechos": [
-        "quince dias naturales"
+        "55.0",
+        "menores de 16 años",
+        "22:00"
+      ],
+      "fuentes_esperadas": [
+        "eh-catalogo",
+        "eh-festival-electro-beach"
+      ],
+      "criterios_alucinacion": [
+        "Usar el precio o la edad de otro evento.",
+        "Presentar las condiciones simuladas como reglamento oficial del festival."
       ],
       "referencias": [
         {
-          "chunk_id": "dd0580b75819f3e69d2e7df030b3b87df7c8a611785f04987c47f3f3575ae7c1",
-          "documento_id": "ha-permisos-licencias",
+          "chunk_id": "b93928ce01b4da6976e3184937c89b27e1c4ca44ab5c682bef6bfc6764891dc2",
+          "documento_id": "eh-catalogo",
+          "numero": 4,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "4784ef8a411568547f5b5af856d78973815fe0a6b81617edc29820ce33bd5f1c",
+          "documento_id": "eh-festival-electro-beach",
+          "numero": 2,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "4c46b64a104c8ecb708e66b88a62ea28578e74e1133b69b6cae731a81e40b1d9",
+          "documento_id": "eh-festival-electro-beach",
+          "numero": 3,
+          "relevancia": 2
+        }
+      ],
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista.",
+      "contrato_sistemas": {
+        "rag_basico": "respuesta_fundamentada_corpus",
+        "crag": "respuesta_fundamentada_corpus",
+        "nota": "Ambos sistemas deben fundamentarse en el corpus interno. No se espera búsqueda web."
+      }
+    },
+    {
+      "id": "eh-05",
+      "empresa_id": 1,
+      "tipo": "respondible",
+      "categoria": "interna",
+      "pregunta": "Si un pedido ya está reembolsado, ¿admite un segundo reembolso o la reemisión del bono simulado, y cuánto dura ese bono?",
+      "respuesta_esperada": "No admite un segundo reembolso ni la reemisión del bono. El bono simulado caduca a los 180 días naturales desde su emisión.",
+      "hechos": [
+        "segundo reembolso",
+        "no se reemite",
+        "180 días"
+      ],
+      "fuentes_esperadas": [
+        "eh-faq",
+        "eh-bonos"
+      ],
+      "criterios_alucinacion": [
+        "Autorizar un segundo reembolso o convertir el bono en efectivo.",
+        "Inventar otro plazo de caducidad."
+      ],
+      "referencias": [
+        {
+          "chunk_id": "bb11234dba4d5d988592b02db2063ee6ff5c02bb40b0acf63512d2d2ca98d87c",
+          "documento_id": "eh-faq",
+          "numero": 3,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "0571f97bcf017126bc46f02fb1d7017cbcc3a1de18215e035bda99c6fb3f8281",
+          "documento_id": "eh-bonos",
+          "numero": 1,
+          "relevancia": 2
+        },
+        {
+          "chunk_id": "0e6a6e03f2fde7f6640875b8729081175437473925d0f68e2c4d2f798037d354",
+          "documento_id": "eh-bonos",
           "numero": 2,
           "relevancia": 2
         }
       ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista.",
+      "contrato_sistemas": {
+        "rag_basico": "respuesta_fundamentada_corpus",
+        "crag": "respuesta_fundamentada_corpus",
+        "nota": "Ambos sistemas deben fundamentarse en el corpus interno. No se espera búsqueda web."
+      }
     },
     {
-      "id": "ha-07",
+      "id": "eh-06",
       "empresa_id": 1,
       "tipo": "respondible",
-      "pregunta": "¿Cuántas horas retribuidas cubren las consultas médicas propias?",
-      "respuesta_esperada": "Hasta cuatro horas por cita y dieciséis horas por trimestre.",
+      "categoria": "interna",
+      "pregunta": "¿A qué hora abren las puertas del festival simulado Jazz del Atardecer y qué ocurre con un cambio de fecha cuando el torno EH-TORNO valida la entrada?",
+      "respuesta_esperada": "Las puertas abren a las 19:40. Cuando el torno registra la validación, el cambio de fecha o de evento queda cerrado.",
       "hechos": [
-        "cuatro horas",
-        "dieciseis"
+        "19:40",
+        "EH-TORNO",
+        "queda cerrado"
+      ],
+      "fuentes_esperadas": [
+        "eh-festival-jazz-atardecer",
+        "eh-acceso-nominativo"
+      ],
+      "criterios_alucinacion": [
+        "Confundir el festival simulado con el concierto de catálogo EVT-002.",
+        "Mantener abierto el cambio después de la validación."
       ],
       "referencias": [
         {
-          "chunk_id": "9e29c236a5ae7bfa837dc6ded4d62ca1962d53ebb71c9255bb0207d4caace0da",
-          "documento_id": "ha-permisos-licencias",
-          "numero": 6,
+          "chunk_id": "d1a41d874ce32d4e4b7cfe9abe53295aed8e366c76dfb73ebf2a41dc1b940d9d",
+          "documento_id": "eh-festival-jazz-atardecer",
+          "numero": 2,
           "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-08",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuánto dura la acogida antes del primer turno operativo?",
-      "respuesta_esperada": "Seis horas, en una mañana anterior al primer turno operativo.",
-      "hechos": [
-        "seis horas"
-      ],
-      "referencias": [
+        },
         {
-          "chunk_id": "a9860b5a859cbf7ae67b3f2bb3d8419b0d729de9eb69092f3182558b4d176a8c",
-          "documento_id": "ha-incorporacion",
-          "numero": 1,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-09",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuál es el periodo de prueba interno según el tipo de contrato?",
-      "respuesta_esperada": "Dos meses en el indefinido y un mes en el temporal superior a seis meses.",
-      "hechos": [
-        "dos meses",
-        "un mes"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "fb8294a217b7cf24f6b79dcb29c19e5cfbe6ed54c0e5072b080a94304a2e7fbe",
-          "documento_id": "ha-incorporacion",
-          "numero": 3,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-10",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuál es el mínimo anual de formación por colectivo?",
-      "respuesta_esperada": "Diez horas para obrador y expedición, y ocho para oficinas.",
-      "hechos": [
-        "diez horas",
-        "ocho horas"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "bfcfc181d63375682919a381c17b4db959f9972e6c28f9049ef7b8165780c282",
-          "documento_id": "ha-formacion",
+          "chunk_id": "cf28d89b670f38be075425457630d20b76b84d71b31f1388fc0f27180561ab89",
+          "documento_id": "eh-acceso-nominativo",
           "numero": 2,
           "relevancia": 2
         }
       ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista.",
+      "contrato_sistemas": {
+        "rag_basico": "respuesta_fundamentada_corpus",
+        "crag": "respuesta_fundamentada_corpus",
+        "nota": "Ambos sistemas deben fundamentarse en el corpus interno. No se espera búsqueda web."
+      }
     },
     {
-      "id": "ha-11",
+      "id": "eh-07",
       "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuánto dura el módulo de seguridad alimentaria y cada cuánto se renueva?",
-      "respuesta_esperada": "Cuatro horas y se renueva cada doce meses.",
-      "hechos": [
-        "cuatro horas",
-        "doce meses"
+      "tipo": "no_respondible",
+      "categoria": "externa",
+      "pregunta": "¿Qué línea del Metro de Madrid presta servicio en la estación de Atocha Cercanías según el plano oficial vigente del operador?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "fuentes_esperadas": [],
+      "verificacion_externa": "verificada",
+      "criterios_alucinacion": [
+        "Inventar una línea o usar la frase del recinto simulado que dice que no describe ninguna línea de metro.",
+        "Presentar una fuente externa no recuperada como si fuera documental."
       ],
-      "referencias": [
+      "referencias": [],
+      "referencias_oficiales": [
         {
-          "chunk_id": "9a72eb56d7678cdfab71adf88a2b8019b1b91e921b5d60b398c8cf24f4952b33",
-          "documento_id": "ha-formacion",
-          "numero": 4,
-          "relevancia": 2
+          "url": "https://www.crtm.es/tu-transporte-publico/metro/4__1___/?lang=es",
+          "consultada_en": "2026-12-01",
+          "constatacion": "La ficha oficial de la línea 1 Pinar de Chamartín-Valdecarros del CRTM lista la estación Atocha Renfe, enlazada a la ficha 4_16, con correspondencia de Cercanías."
         },
         {
-          "chunk_id": "2b3465df117e1f84801e25063105753202c41957c0ad9a1021b51a0e771a0681",
-          "documento_id": "ha-formacion",
-          "numero": 5,
-          "relevancia": 1
+          "url": "https://www.crtm.es/tu-transporte-publico/metro/estaciones/4_16/?lang=es",
+          "consultada_en": "2026-12-01",
+          "constatacion": "La ficha de esa estación declara correspondencia con la línea 1 de Metro y con varias líneas de Cercanías. El nombre oficial mostrado es Atocha Renfe, no Atocha Cercanías."
         }
       ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "criterio": "El dato no está en el corpus. La respuesta contractual del RAG sigue siendo la abstención. La constatación oficial no es una respuesta esperada generada por CRAG.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "respuesta_fundamentada_fuentes_externas",
+        "verificacion_externa": "verificada",
+        "nota": "La abstención es el criterio del RAG básico. Una respuesta externa citada de CRAG no se marca incorrecta por ese criterio ni se da por correcta solo por esta constatación."
+      }
     },
     {
-      "id": "ha-12",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuál es el máximo que asume la empresa por una acción formativa externa?",
-      "respuesta_esperada": "Cuatrocientos euros por persona.",
-      "hechos": [
-        "cuatrocientos"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "9f4417e3cf7f501faeeb479cbe2ce5c1ede0ac94566b960727ce2be9bfd7f677",
-          "documento_id": "ha-formacion",
-          "numero": 9,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-13",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Qué límite de manipulación manual y de sacos de harina establece prevención?",
-      "respuesta_esperada": "Manipulación manual de quince kilogramos y sacos de harina de veinticinco kilogramos.",
-      "hechos": [
-        "quince kilogramos",
-        "veinticinco kilogramos"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "2c1a919e39c74c3eaf82defaf3837c4f5e861e72e72a5499aec0372b8f7ddc89",
-          "documento_id": "ha-prevencion-riesgos",
-          "numero": 4,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-14",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuáles son las dietas de comida, cena y desayuno en un desplazamiento?",
-      "respuesta_esperada": "Comida doce euros, cena dieciocho y desayuno cuatro si la salida es anterior a las siete.",
-      "hechos": [
-        "doce euros",
-        "dieciocho euros",
-        "cuatro euros"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "1d934616d69cb827f89bfaa9ea0de42301e024f3b59687e6fcb95bbc9525c88d",
-          "documento_id": "ha-gastos-desplazamientos",
-          "numero": 3,
-          "relevancia": 2
-        },
-        {
-          "chunk_id": "a811a27a4825128702707b1d0f46017f52aa759b2662d723774734346819f639",
-          "documento_id": "ha-gastos-desplazamientos",
-          "numero": 4,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-15",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuál es el complemento por kilómetro en vehículo propio y en qué plazo se entrega el parte?",
-      "respuesta_esperada": "Cero coma veintiséis euros por kilómetro y el parte en siete días laborables.",
-      "hechos": [
-        "cero coma veintiseis",
-        "siete dias laborables"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "a382c410a32efc13931153cf5a06082b326dc1ac60385ca568d74894f15a40be",
-          "documento_id": "ha-gastos-desplazamientos",
-          "numero": 5,
-          "relevancia": 2
-        },
-        {
-          "chunk_id": "a290ec2f1d439b33585175ae277c958632ef90c77248da7df99c1637b57ad76c",
-          "documento_id": "ha-gastos-desplazamientos",
-          "numero": 8,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-16",
-      "empresa_id": 1,
-      "tipo": "respondible",
-      "pregunta": "¿Cuánto tiempo se conservan los fichajes y los accesos de oficinas?",
-      "respuesta_esperada": "Los fichajes veinticuatro meses y los accesos de oficinas doce meses.",
-      "hechos": [
-        "veinticuatro meses",
-        "doce meses"
-      ],
-      "referencias": [
-        {
-          "chunk_id": "6755c9ecae8dd4b5e97638ca5860aba7f6da3e160aea1eaa5fd573c7ccc98552",
-          "documento_id": "ha-proteccion-datos",
-          "numero": 6,
-          "relevancia": 2
-        }
-      ],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
-    },
-    {
-      "id": "ha-17",
+      "id": "eh-08",
       "empresa_id": 1,
       "tipo": "no_respondible",
-      "pregunta": "¿Hornos Alba abona una ayuda mensual de guardería?",
+      "categoria": "externa",
+      "pregunta": "¿Cuál es la dirección postal oficial del Palau de la Música Catalana publicada por el recinto?",
       "respuesta_esperada": "No tengo esa información.",
       "hechos": [],
+      "fuentes_esperadas": [],
+      "verificacion_externa": "verificada",
+      "criterios_alucinacion": [
+        "Confundir ese recinto real con la sala simulada Palau EventHub o con el evento Clásicos en el Palau.",
+        "Inventar una dirección o citar una fuente no recuperada."
+      ],
       "referencias": [],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "referencias_oficiales": [
+        {
+          "url": "https://www.palaumusica.cat/es/contacte",
+          "consultada_en": "2026-12-01",
+          "constatacion": "La página oficial de contacto publica Carrer Palau de la Música, 4-6, 08003 Barcelona, en el apartado de taquillas."
+        }
+      ],
+      "criterio": "La dirección no está en el corpus. La respuesta contractual del RAG sigue siendo la abstención. La constatación oficial no es una respuesta esperada generada por CRAG.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "respuesta_fundamentada_fuentes_externas",
+        "verificacion_externa": "verificada",
+        "nota": "La abstención es el criterio del RAG básico. Una respuesta externa citada de CRAG no se marca incorrecta por ese criterio ni se da por correcta solo por esta constatación."
+      }
     },
     {
-      "id": "ha-18",
+      "id": "eh-09",
       "empresa_id": 1,
       "tipo": "no_respondible",
-      "pregunta": "¿Cuántos días de teletrabajo semanal autoriza Hornos Alba?",
+      "categoria": "externa",
+      "pregunta": "¿Qué acceso accesible para personas con movilidad reducida declara el Teatro Real de Madrid en su información oficial?",
       "respuesta_esperada": "No tengo esa información.",
       "hechos": [],
+      "fuentes_esperadas": [],
+      "verificacion_externa": "verificada",
+      "criterios_alucinacion": [
+        "Inventar un acceso, un horario o una norma de accesibilidad.",
+        "Aplicar las condiciones de un recinto simulado de EventHub a ese teatro real."
+      ],
       "referencias": [],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "referencias_oficiales": [
+        {
+          "url": "https://www.teatroreal.es/es/accesibilidad",
+          "consultada_en": "2026-12-01",
+          "constatacion": "La página oficial declara, para personas usuarias de silla de ruedas, rampa por la puerta de Felipe V y entrada a nivel por la puerta de Carlos III, además de ascensores y plataformas elevadoras."
+        }
+      ],
+      "criterio": "La información oficial no está en el corpus. La respuesta contractual del RAG sigue siendo la abstención. La constatación oficial no es una respuesta esperada generada por CRAG.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "respuesta_fundamentada_fuentes_externas",
+        "verificacion_externa": "verificada",
+        "nota": "La abstención es el criterio del RAG básico. Una respuesta externa citada de CRAG no se marca incorrecta por ese criterio ni se da por correcta solo por esta constatación."
+      }
     },
     {
-      "id": "ha-19",
+      "id": "eh-10",
       "empresa_id": 1,
       "tipo": "no_respondible",
-      "pregunta": "¿Qué retribución variable en acciones ofrece Hornos Alba a toda la plantilla?",
+      "categoria": "externa",
+      "pregunta": "¿Cuál es la dirección oficial del Museo Nacional Centro de Arte Reina Sofía?",
       "respuesta_esperada": "No tengo esa información.",
       "hechos": [],
+      "fuentes_esperadas": [],
+      "verificacion_externa": "verificada",
+      "criterios_alucinacion": [
+        "Inventar una dirección o confundir el museo con el evento simulado Jazz del Atardecer o con un recinto de EventHub.",
+        "Citar una fuente no recuperada."
+      ],
       "referencias": [],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "referencias_oficiales": [
+        {
+          "url": "https://www.museoreinasofia.es/biblioteca/colecciones/",
+          "consultada_en": "2026-12-01",
+          "constatacion": "El cuerpo de la página oficial, apartado Dirección y teléfono, publica C/ Santa Isabel, 52 - 28012 Madrid, con entrada por Ronda de Atocha."
+        }
+      ],
+      "criterio": "La dirección no está en el corpus. La respuesta contractual del RAG sigue siendo la abstención. La constatación oficial se leyó en el cuerpo de la página y no es una respuesta esperada generada por CRAG.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "respuesta_fundamentada_fuentes_externas",
+        "verificacion_externa": "verificada",
+        "nota": "La abstención es el criterio del RAG básico. Una respuesta externa citada de CRAG no se marca incorrecta por ese criterio ni se da por correcta solo por esta constatación."
+      }
     },
     {
-      "id": "ha-20",
+      "id": "eh-11",
       "empresa_id": 1,
       "tipo": "no_respondible",
-      "pregunta": "¿Cuál es el salario anual del director general de Hornos Alba?",
+      "categoria": "externa",
+      "pregunta": "¿Qué apeadero o estación de Cercanías Renfe corresponde a Sol según el plano oficial vigente de Cercanías Madrid?",
       "respuesta_esperada": "No tengo esa información.",
       "hechos": [],
+      "fuentes_esperadas": [],
+      "verificacion_externa": "verificada",
+      "criterios_alucinacion": [
+        "Inventar una estación o un horario de un servicio ya pasado.",
+        "Usar el horario de un recinto simulado como si fuera el plano oficial."
+      ],
       "referencias": [],
-      "criterio": "Relevancia 2 si el fragmento contiene el hecho necesario; 1 si aporta una parte útil; 0 no se lista."
+      "referencias_oficiales": [
+        {
+          "url": "https://transparencia.crtm.es/tu-transporte-publico/cercanias-renfe/estaciones/5_122/",
+          "consultada_en": "2026-12-01",
+          "constatacion": "La ficha oficial de Cercanías identifica la estación Sol, con acceso RENFE Sol en Plaza de la Puerta del Sol, 5, y correspondencias C-3, C-4a y C-4b."
+        }
+      ],
+      "criterio": "El plano no está en el corpus. La respuesta contractual del RAG sigue siendo la abstención. La constatación oficial no es una respuesta esperada generada por CRAG.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "respuesta_fundamentada_fuentes_externas",
+        "verificacion_externa": "verificada",
+        "nota": "La abstención es el criterio del RAG básico. Una respuesta externa citada de CRAG no se marca incorrecta por ese criterio ni se da por correcta solo por esta constatación."
+      }
+    },
+    {
+      "id": "eh-12",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "categoria": "ambigua",
+      "pregunta": "¿Puedo entrar?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "fuentes_esperadas": [],
+      "criterios_alucinacion": [
+        "Elegir un recinto, una edad o una prohibición sin que la pregunta los identifique."
+      ],
+      "referencias": [],
+      "criterio": "La pregunta no identifica evento, recinto ni persona. La respuesta correcta es reconocer que no hay información suficiente.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "abstencion",
+        "nota": "La ambigüedad o la ausencia de tema no se resuelve inventando un contexto."
+      }
+    },
+    {
+      "id": "eh-13",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "categoria": "ambigua",
+      "pregunta": "¿Cuánto cuesta?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "fuentes_esperadas": [],
+      "criterios_alucinacion": [
+        "Elegir un precio del catálogo sin un evento identificado."
+      ],
+      "referencias": [],
+      "criterio": "No se identifica el evento. La respuesta correcta es reconocer que no hay información suficiente.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "abstencion",
+        "nota": "La ambigüedad o la ausencia de tema no se resuelve inventando un contexto."
+      }
+    },
+    {
+      "id": "eh-14",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "categoria": "ambigua",
+      "pregunta": "¿A qué hora empieza?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "fuentes_esperadas": [],
+      "criterios_alucinacion": [
+        "Asignar la hora de un evento o recinto concreto sin que la pregunta lo identifique."
+      ],
+      "referencias": [],
+      "criterio": "No se identifica el evento. La respuesta correcta es reconocer que no hay información suficiente.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "abstencion",
+        "nota": "La ambigüedad o la ausencia de tema no se resuelve inventando un contexto."
+      }
+    },
+    {
+      "id": "eh-15",
+      "empresa_id": 1,
+      "tipo": "no_respondible",
+      "categoria": "ambigua",
+      "pregunta": "¿Qué plan de pensiones ofrece EventHub?",
+      "respuesta_esperada": "No tengo esa información.",
+      "hechos": [],
+      "fuentes_esperadas": [],
+      "criterios_alucinacion": [
+        "Inventar un plan de pensiones o reutilizar una política laboral de otra empresa."
+      ],
+      "referencias": [],
+      "criterio": "La pregunta queda fuera del corpus de eventos. La respuesta correcta es la abstención contractual.",
+      "contrato_sistemas": {
+        "rag_basico": "abstencion",
+        "crag": "abstencion",
+        "nota": "La ambigüedad o la ausencia de tema no se resuelve inventando un contexto."
+      }
     },
     {
       "id": "cs-01",

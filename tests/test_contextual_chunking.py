@@ -48,7 +48,7 @@ class TokenizadorFalso:
 def _meta(**cambios: object) -> MetadatosDocumento:
     base = MetadatosDocumento(
         empresa_id=1,
-        empresa_nombre="Hornos Alba",
+        empresa_nombre="EventHub",
         documento_id="ha-prueba",
         titulo="Política de vacaciones",
         version="1.0",
@@ -90,11 +90,11 @@ def _validar(documento: DocumentoNormalizado, fragmentos: tuple[object, ...], to
 
 def test_encabezado_compacto_omite_seccion_inventada() -> None:
     con_seccion = construir_encabezado_contextual(
-        "Hornos Alba", "Política de vacaciones", "1.0", "Saldo anual"
+        "EventHub", "Política de vacaciones", "1.0", "Saldo anual"
     )
-    sin_seccion = construir_encabezado_contextual("Hornos Alba", "Política de vacaciones", "1.0", "  ")
+    sin_seccion = construir_encabezado_contextual("EventHub", "Política de vacaciones", "1.0", "  ")
     assert con_seccion == (
-        "Empresa: Hornos Alba\nDocumento: Política de vacaciones\nVersión: 1.0\nSección: Saldo anual"
+        "Empresa: EventHub\nDocumento: Política de vacaciones\nVersión: 1.0\nSección: Saldo anual"
     )
     assert "Sección:" not in sin_seccion
     assert "ha-prueba" not in con_seccion
@@ -118,7 +118,7 @@ def test_preserva_parrafos_frases_y_palabras() -> None:
     parrafos = "Primero uno.\n\nSegundo dos tres.\n\nTercero cuatro."
     documento = _documento(parrafos)
     encabezado = construir_encabezado_contextual(
-        "Hornos Alba", "Política de vacaciones", "1.0", "Saldo anual"
+        "EventHub", "Política de vacaciones", "1.0", "Saldo anual"
     )
     max_tokens = len(encabezado.split()) + tokenizador.especiales + 4
     fragmentos = fragmentar_documento(
@@ -131,7 +131,7 @@ def test_preserva_parrafos_frases_y_palabras() -> None:
     frase = "Uno dos tres. Cuatro cinco seis. Siete ocho nueve."
     documento_frase = _documento(frase)
     encabezado = construir_encabezado_contextual(
-        "Hornos Alba", "Política de vacaciones", "1.0", "Saldo anual"
+        "EventHub", "Política de vacaciones", "1.0", "Saldo anual"
     )
     max_frases = len(encabezado.split()) + tokenizador.especiales + 5
     partidos = fragmentar_documento(
@@ -148,7 +148,7 @@ def test_oracion_y_palabra_extremas_terminan_sin_perder_texto() -> None:
     oracion = " ".join(f"termino{indice}" for indice in range(40)) + "."
     documento = _documento(oracion)
     encabezado = construir_encabezado_contextual(
-        "Hornos Alba", "Política de vacaciones", "1.0", "Saldo anual"
+        "EventHub", "Política de vacaciones", "1.0", "Saldo anual"
     )
     max_tokens = len(encabezado.split()) + tokenizador.especiales + 6
     fragmentos = fragmentar_documento(
@@ -169,7 +169,7 @@ def test_oracion_y_palabra_extremas_terminan_sin_perder_texto() -> None:
         numero_paginas=None,
         sha256=_HASH,
     )
-    encabezado = construir_encabezado_contextual("Hornos Alba", "Política de vacaciones", "1.0")
+    encabezado = construir_encabezado_contextual("EventHub", "Política de vacaciones", "1.0")
     max_chars = len(encabezado) + caracteres.especiales + 8
     trozos = fragmentar_documento(
         documento_largo, tokenizador=caracteres, max_tokens=max_chars, overlap_tokens=2
@@ -193,7 +193,7 @@ def test_solapamiento_solo_dentro_de_la_seccion_y_se_reduce() -> None:
     texto = f"Primera\n\n{primera}\n\nSegunda\n\n{segunda}"
     documento = _documento("", secciones=secciones, texto=texto, paginas=(1, 2))
     encabezado = construir_encabezado_contextual(
-        "Hornos Alba", "Política de vacaciones", "1.0", "Primera"
+        "EventHub", "Política de vacaciones", "1.0", "Primera"
     )
     max_tokens = len(encabezado.split()) + tokenizador.especiales + 5
     fragmentos = fragmentar_documento(
@@ -229,7 +229,7 @@ def test_presupuesto_incluye_encabezado_y_especiales() -> None:
     tokenizador = TokenizadorFalso(especiales=2, limite=128)
     documento = _documento(" ".join(f"palabra{indice}" for indice in range(12)))
     encabezado = construir_encabezado_contextual(
-        "Hornos Alba", "Política de vacaciones", "1.0", "Saldo anual"
+        "EventHub", "Política de vacaciones", "1.0", "Saldo anual"
     )
     max_tokens = len(encabezado.split()) + 2 + 4
     fragmentos = fragmentar_documento(
@@ -291,11 +291,11 @@ def test_contenido_fuera_de_secciones_se_conserva() -> None:
 
 def test_no_reasigna_empresa_por_texto_contradictorio() -> None:
     tokenizador = TokenizadorFalso()
-    cuerpo = "Esta condición menciona a Clínica Sonrisa, pero pertenece a Hornos Alba."
+    cuerpo = "Esta condición menciona a Clínica Sonrisa, pero pertenece a EventHub."
     documento = _documento(cuerpo)
     fragmentos = fragmentar_documento(documento, tokenizador=tokenizador)
     assert fragmentos[0].empresa_id == 1
-    assert fragmentos[0].empresa_nombre == "Hornos Alba"
+    assert fragmentos[0].empresa_nombre == "EventHub"
     assert "Clínica Sonrisa" in fragmentos[0].texto
 
 
@@ -394,7 +394,7 @@ def test_corpus_real_cobertura_empresas_y_condiciones(
     fragmentos_reales: tuple[object, ...],
 ) -> None:
     assert len(corpus_real) == 16
-    assert sum(len(documento.secciones) for documento in corpus_real) == 72
+    assert sum(len(documento.secciones) for documento in corpus_real) == 70
     empresas = {documento.metadatos.empresa_id: 0 for documento in corpus_real}
     for documento in corpus_real:
         empresas[documento.metadatos.empresa_id] += 1
@@ -402,19 +402,20 @@ def test_corpus_real_cobertura_empresas_y_condiciones(
     formatos = {documento.metadatos.formato: 0 for documento in corpus_real}
     for documento in corpus_real:
         formatos[documento.metadatos.formato] += 1
-    assert formatos == {"markdown": 10, "pdf": 4, "txt": 2}
+    assert formatos == {"markdown": 15, "txt": 1}
 
     ids = [fragmento.chunk_id for fragmento in fragmentos_reales]
     assert len(ids) == len(set(ids))
     assert fragmentar_corpus(corpus_real) == fragmentos_reales
     textos = "\n".join(fragmento.texto for fragmento in fragmentos_reales)
-    assert "veintitrés días laborables" in textos
+    assert "7 días naturales" in textos
     assert "ciento cincuenta euros" in textos
     assert not any("plan de pensiones" in fragmento.texto.casefold() for fragmento in fragmentos_reales)
-    vacaciones = [
-        fragmento for fragmento in fragmentos_reales if fragmento.documento_id == "ha-vacaciones"
+    politicas = [
+        fragmento for fragmento in fragmentos_reales if fragmento.documento_id == "eh-politicas"
     ]
-    assert vacaciones
-    assert all(fragmento.empresa_nombre == "Hornos Alba" for fragmento in vacaciones)
+    assert politicas
+    assert all(fragmento.empresa_nombre == "EventHub" for fragmento in politicas)
+    assert len(fragmentos_reales) == 81
     assert all(fragmento.version for fragmento in fragmentos_reales)
     assert all(fragmento.tokens_solapamiento == 0 or fragmento.numero_fragmento > 1 for fragmento in fragmentos_reales)

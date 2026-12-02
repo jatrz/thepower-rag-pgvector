@@ -26,6 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.config import (
     BASE_DATOS_ESPERADA,
+    BASES_DATOS_PROHIBIDAS,
     ConfiguracionError,
     ids_empresa,
     rol_de_empresa,
@@ -44,7 +45,7 @@ from src.ingest import EMPRESAS_ESPERADAS
 from src.instrumentacion import ETAPAS
 
 HOST_LOCAL = "127.0.0.1"
-PUERTO_LOCAL = 8000
+PUERTO_LOCAL = 8002
 # Por debajo de la ventana de 128 tokens del modelo de embeddings.
 MAX_CARACTERES_PREGUNTA = 240
 _CLIENTES_LOCALES = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
@@ -110,6 +111,7 @@ class ConsultaEntrada(BaseModel):
     empresa_id: Literal[1, 2, 3]
     pregunta: str = Field(min_length=1, max_length=MAX_CARACTERES_PREGUNTA)
     top_k: Literal[3, 4, 5] = 3
+    motor: Literal["legado", "basico", "crag"] = "legado"
 
     @field_validator("empresa_id", mode="before")
     @classmethod
@@ -125,6 +127,14 @@ class ConsultaEntrada(BaseModel):
         if empresa_id not in ids_empresa():
             raise ValueError("Identificador de empresa no admitido.")
         return empresa_id
+
+    @field_validator("motor", mode="before")
+    @classmethod
+    def _motor_estricto(cls, valor: object) -> str:
+        """Rechaza bool y otros tipos antes de la coerción de Literal."""
+        if type(valor) is not str or valor not in ("legado", "basico", "crag"):
+            raise ValueError("motor debe ser legado, basico o crag.")
+        return valor
 
     @field_validator("top_k", mode="before")
     @classmethod
@@ -215,6 +225,8 @@ class ConsultaRespuesta(BaseModel):
     duracion_s: float
     top_k: int
     pipeline: PipelineRespuesta
+    motor: Literal["legado", "basico", "crag"] = "legado"
+    traza: dict[str, Any] | None = None
 
 
 class ComprobacionAislamiento(BaseModel):
@@ -400,6 +412,29 @@ class EvaluacionConfiguracionEntrada(BaseModel):
         return valor
 
 
+class ComparativaEntrada(BaseModel):
+    """La comparativa de 30 llamadas solo arranca con el booleano true."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    empresa_id: Literal[1, 2, 3]
+    confirmar: bool
+
+    @field_validator("empresa_id", mode="before")
+    @classmethod
+    def _empresa_id_estricto(cls, valor: object) -> int:
+        if type(valor) is not int or valor not in (1, 2, 3):
+            raise ValueError("empresa_id debe ser un entero válido: 1, 2 o 3.")
+        return valor
+
+    @field_validator("confirmar", mode="before")
+    @classmethod
+    def _confirmacion_estricta(cls, valor: object) -> bool:
+        if type(valor) is not bool:
+            raise ValueError("confirmar debe ser un booleano.")
+        return valor
+
+
 class EvaluacionGeneracionEntrada(EvaluacionConfiguracionEntrada):
     """La generación solo arranca si confirmar es el booleano true."""
 
@@ -441,6 +476,9 @@ def crear_aplicacion() -> FastAPI:
         methods=["POST"],
         response_model=ConsultaRespuesta,
     )
+    aplicacion.add_api_route("/api/pipeline/grafos", grafos_pipeline, methods=["GET"])
+    aplicacion.add_api_route("/api/evaluacion/comparativa", comparativa_empresa, methods=["GET"])
+    aplicacion.add_api_route("/api/evaluacion/comparativa", ejecutar_comparativa_api, methods=["POST"])
     aplicacion.add_api_route(
         "/api/aislamiento",
         demostrar_aislamiento,
@@ -534,19 +572,75 @@ async def listar_empresas() -> EmpresasRespuesta:
 
 
 async def consultar(entrada: ConsultaEntrada) -> ConsultaRespuesta:
-    """Ejecuta responder() fuera del event loop y oculta cualquier fragmento ajeno."""
+    """Ejecuta el motor pedido fuera del event loop y oculta fragmentos ajenos."""
+    if entrada.motor in {"basico", "crag"} and entrada.top_k != 4:
+        raise ErrorAPI(422, "Los sistemas de referencia usan Top-K fijo 4.")
     try:
-        resultado, metadatos = await run_in_threadpool(
+        resultado, metadatos, traza = await run_in_threadpool(
             _consultar,
             entrada.empresa_id,
             entrada.pregunta,
             entrada.top_k,
+            entrada.motor,
         )
     except ErrorAPI:
         raise
     except Exception as exc:
         raise ErrorAPI(503, _detalle_seguro(exc)) from None
-    return _respuesta_consulta(resultado, entrada.top_k, metadatos)
+    respuesta = _respuesta_consulta(resultado, entrada.top_k, metadatos)
+    return respuesta.model_copy(update={"motor": entrada.motor, "traza": traza})
+
+
+async def grafos_pipeline() -> dict[str, Any]:
+    """Devuelve el grafo compilado. No ejecuta nodos ni servicios."""
+    from src.portal_v3 import grafos_publicos
+
+    try:
+        return await run_in_threadpool(grafos_publicos)
+    except Exception as exc:
+        raise ErrorAPI(503, "No se pudo leer el grafo compilado.") from exc
+
+
+async def comparativa_empresa(
+    empresa_id: str | None = None,
+    comparativa_id: str | None = None,
+) -> dict[str, Any]:
+    """Muestra la comparativa persistida o quince filas pendientes."""
+    from src.portal_v3 import vista_comparativa
+
+    identificador = _empresa_de_consulta(empresa_id)
+    if comparativa_id is not None and not comparativa_id.startswith("comparativa-"):
+        raise ErrorAPI(422, "El identificador de comparativa no es válido.")
+
+    def leer() -> dict[str, Any]:
+        return vista_comparativa(identificador, None, comparativa_id)
+
+    try:
+        return await run_in_threadpool(leer)
+    except KeyError as exc:
+        raise ErrorAPI(404, "No existe esa comparativa.") from exc
+    except Exception as exc:
+        raise ErrorAPI(503, _detalle_evaluacion(exc)) from None
+
+
+async def ejecutar_comparativa_api(entrada: ComparativaEntrada) -> dict[str, Any]:
+    """Treinta consultas reales solo con confirmación. No se llama desde las pruebas."""
+    if entrada.confirmar is not True:
+        raise ErrorAPI(422, "La comparativa real exige confirmación explícita.")
+    from src.portal_v3 import cerrar_comparativa, iniciar_comparativa
+
+    try:
+        iniciar_comparativa(entrada.empresa_id)
+    except RuntimeError as exc:
+        raise ErrorAPI(409, "Ya hay una comparativa en curso para esta empresa.") from exc
+    try:
+        return await run_in_threadpool(_comparativa_real, entrada.empresa_id)
+    except ErrorAPI:
+        raise
+    except Exception as exc:
+        raise ErrorAPI(503, "La comparativa no pudo completarse.") from exc
+    finally:
+        cerrar_comparativa(entrada.empresa_id)
 
 
 async def listar_catalogo(empresa_id: str | None = None) -> DocumentosRespuesta:
@@ -1037,7 +1131,12 @@ def _comprobar_postgresql() -> list[int]:
                     fila = cursor.fetchone()
         except ErrorConexion as exc:
             raise ErrorAPI(503, "No se pudo conectar con PostgreSQL mediante un rol de empresa.") from exc
-        if fila is None or fila[0] != rol_esperado or fila[1] != BASE_DATOS_ESPERADA:
+        if (
+            fila is None
+            or fila[0] != rol_esperado
+            or fila[1] != BASE_DATOS_ESPERADA
+            or fila[1] in BASES_DATOS_PROHIBIDAS
+        ):
             raise ErrorAPI(503, "La comprobación de PostgreSQL no superó el aislamiento de roles.")
         comprobadas.append(empresa_id)
     if comprobadas != list(ids_empresa()):
@@ -1045,15 +1144,44 @@ def _comprobar_postgresql() -> list[int]:
     return comprobadas
 
 
+def _comparativa_real(empresa_id: int) -> dict[str, Any]:
+    """Treinta llamadas de EventHub. No repite una ejecución completa."""
+    if empresa_id != 1:
+        raise ErrorAPI(422, "La comparativa de 30 consultas solo está definida para EventHub.")
+    from src.crag.grafo import ejecutar_crag
+    from src.portal_v3 import ejecutar_comparativa
+    from src.rag import responder_basico
+
+    def crag(identificador: int, pregunta: str) -> object:
+        return ejecutar_crag(
+            identificador,
+            pregunta,
+            permitir_servicios_reales=True,
+        )
+
+    return ejecutar_comparativa(empresa_id, responder_basico, crag)
+
+
 def _consultar(
     empresa_id: int,
     pregunta: str,
     top_k: int,
-) -> tuple[object, dict[tuple[str, int], object]]:
-    from src.rag import responder
+    motor: str = "legado",
+) -> tuple[object, dict[tuple[str, int], object], dict[str, Any] | None]:
+    from src.portal_v3 import traza_basica, traza_crag
+    from src.rag import responder, responder_basico
 
     try:
-        resultado = responder(empresa_id, pregunta, top_k=top_k)
+        if motor == "basico":
+            resultado = responder_basico(empresa_id, pregunta)
+            traza: dict[str, Any] | None = traza_basica(resultado.pipeline)
+        elif motor == "crag":
+            crudo = _ejecutar_crag_real(empresa_id, pregunta)
+            traza = traza_crag(crudo)
+            resultado = _vista_crag(crudo)
+        else:
+            resultado = responder(empresa_id, pregunta, top_k=top_k)
+            traza = None
     except ValueError as exc:
         raise ErrorAPI(422, "La pregunta supera la longitud admitida por el modelo.") from exc
     except (ConfiguracionError, ErrorConexion) as exc:
@@ -1070,7 +1198,69 @@ def _consultar(
         raise ErrorAPI(500, "Se detectó un fragmento de otra empresa. No se devuelve contenido.") from exc
     except (DocumentosError, ConfiguracionError, ErrorConexion) as exc:
         raise ErrorAPI(503, "No se pudo consultar la empresa solicitada.") from exc
-    return resultado, metadatos
+    return resultado, metadatos, traza
+
+
+def _ejecutar_crag_real(empresa_id: int, pregunta: str) -> object:
+    from src.crag.grafo import CragError, ejecutar_crag
+
+    try:
+        return ejecutar_crag(empresa_id, pregunta, permitir_servicios_reales=True)
+    except CragError as exc:
+        raise ErrorAPI(503, "No se pudo ejecutar Corrective RAG.") from exc
+
+
+def _vista_crag(resultado: object) -> object:
+    """Adapta CRAG al contrato de consulta sin ocultar errores de proveedor."""
+    from types import SimpleNamespace
+
+    fragmentos = tuple(
+        SimpleNamespace(
+            empresa_id=item["empresa_id"],
+            documento_id=item["documento_id"],
+            titulo=item["titulo"],
+            numero=item["numero"],
+            similitud=float(item["similitud"]),
+            texto=item["texto"],
+        )
+        for item in resultado.fragmentos
+    )
+    fuentes = tuple(
+        SimpleNamespace(
+            empresa_id=fuente.empresa_id,
+            documento_id=fuente.documento_id,
+            titulo=fuente.titulo,
+            numero=fuente.numero,
+        )
+        for fuente in resultado.fuentes_internas
+    )
+    return SimpleNamespace(
+        empresa_id=resultado.empresa_id,
+        nombre_empresa=resultado.nombre_empresa,
+        pregunta=resultado.pregunta,
+        respuesta=resultado.respuesta or "",
+        fragmentos=fragmentos,
+        fuentes=fuentes,
+        duracion_s=resultado.duracion_total_s,
+        pipeline=None,
+        relevantes=resultado.relevantes,
+        irrelevantes=resultado.irrelevantes,
+        fuentes_externas=resultado.fuentes_externas,
+        consulta_reescrita=resultado.consulta_reescrita,
+        ruta=resultado.ruta,
+        decision=resultado.decision,
+        nodos=resultado.nodos,
+        busqueda_externa=resultado.busqueda_externa,
+        proveedor_busqueda=resultado.proveedor_busqueda,
+        resultados_obtenidos=resultado.resultados_obtenidos,
+        resultados_aceptados=resultado.resultados_aceptados,
+        fuentes_internas=resultado.fuentes_internas,
+        llamadas_gemini=resultado.llamadas_gemini,
+        busquedas_externas=resultado.busquedas_externas,
+        abstencion=resultado.abstencion,
+        errores=resultado.errores,
+        duracion_total_s=resultado.duracion_total_s,
+    )
 
 
 def _ejecutar_aislamiento() -> list[ResultadoAislamientoEmpresa]:

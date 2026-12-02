@@ -16,7 +16,8 @@
     nucleo.limpiar(raizNodo);
     const titulo = nucleo.crear("h2", "", "Base de conocimiento");
     titulo.id = "titulo-conocimiento";
-    raizNodo.append(nucleo.crear("div", "encabezado-seccion", ""), nucleo.crear("div", "indicadores"), nucleo.crear("div", "conocimiento"));
+    const ficha = nucleo.crear("div", "ficha-tecnica");
+    raizNodo.append(nucleo.crear("div", "encabezado-seccion", ""), nucleo.crear("div", "indicadores"), ficha, nucleo.crear("div", "conocimiento"));
     raizNodo.querySelector(".encabezado-seccion").append(nucleo.crear("div", "", ""), nucleo.crear("p", "nota", "Cifras y documentos limitados a la empresa seleccionada."));
     raizNodo.querySelector(".encabezado-seccion div").append(titulo, nucleo.crear("p", "intro-texto", "Explora los documentos, las categorías y los fragmentos visibles para la empresa seleccionada."));
     const indicadores = raizNodo.querySelector(".indicadores");
@@ -106,8 +107,11 @@
         const boton = nucleo.crear("button", "documento" + (estado.documentoActivo[estado.empresaId] === documento.documento_id ? " activo" : ""));
         boton.type = "button";
         boton.append(nucleo.iconoFormato(documento.formato));
-        const texto = nucleo.crear("span", "");
-        texto.append(nucleo.crear("strong", "", documento.titulo), nucleo.crear("span", "meta", " v" + documento.version + " · " + documento.fragmentos + " fragmentos"));
+        const texto = nucleo.crear("span", "documento-texto");
+        texto.append(
+          nucleo.crear("strong", "documento-titulo", documento.titulo),
+          nucleo.crear("span", "meta", "v" + documento.version + " · " + documento.fragmentos + " fragmentos · " + contratos.etiquetaOrigen(documento.origen))
+        );
         boton.append(texto);
         boton.addEventListener("click", function () { cargarDetalle(documento.documento_id); });
         lista.append(boton);
@@ -117,18 +121,22 @@
     function pintarIndicadores(datos) {
       nucleo.limpiar(indicadores);
       nucleo.limpiar(graficos);
+      nucleo.limpiar(ficha);
       if (!datos) {
         return;
       }
-      [["Documentos", datos.documentos], ["Fragmentos", datos.fragmentos], ["Dimensiones del embedding", datos.dimensiones_embedding]].forEach(function (par) {
-        const dato = nucleo.crear("div", "dato");
+      [["Documentos", datos.documentos], ["Fragmentos", datos.fragmentos], ["Dimensiones", datos.dimensiones_embedding], ["Tokens máximos", datos.contrato_vectorial.longitud_maxima]].forEach(function (par) {
+        const dato = nucleo.crear("div", "dato dato-principal");
         dato.append(nucleo.crear("span", "", par[0]), nucleo.crear("strong", "", String(par[1])));
         indicadores.append(dato);
       });
       const contrato = datos.contrato_vectorial;
-      const datoContrato = nucleo.crear("div", "dato");
-      datoContrato.append(nucleo.crear("span", "", "Longitud máxima en tokens"), nucleo.crear("strong", "", String(contrato.longitud_maxima)));
-      indicadores.append(datoContrato);
+      nucleo.limpiar(ficha);
+      ficha.append(
+        nucleo.crear("p", "meta", "Modelo de embeddings: " + contrato.modelo),
+        nucleo.crear("p", "meta", "Contrato " + contrato.revision + " · " + contrato.tipo_datos + " · normalización " + contrato.normalizacion),
+        nucleo.crear("p", "meta", "Tokens de texto " + rango(datos.tokens_texto) + " · embedding " + rango(datos.tokens_embedding) + " · solapamiento " + rango(datos.tokens_solapamiento))
+      );
       graficos.append(
         nucleo.graficoBarras(datos.por_formato.map(function (fila) {
           return { clave: fila.clave, etiqueta: nucleo.etiquetaVisible(fila.clave), valor: fila.documentos };
@@ -166,7 +174,7 @@
         nucleo.crear("h3", "", datos.titulo),
         nucleo.crear("p", "meta", nucleo.etiquetaVisible(datos.categoria) + " · " + datos.formato + " · versión " + datos.version + " · " + datos.fragmentos.length + " fragmentos"),
         nucleo.crear("p", "meta", datos.numero_paginas === null ? "Número de páginas no disponible" : datos.numero_paginas + " páginas"),
-        nucleo.crear("p", "nota", "Origen: " + datos.origen)
+        nucleo.crear("p", "nota", "Origen: " + contratos.etiquetaOrigen(datos.origen) + " (" + datos.origen + ")")
       );
       detalle.append(nucleo.segmento([
         { valor: "original", texto: "Original" },
@@ -176,6 +184,7 @@
         pintarDetalle(datos);
       }, "Texto del fragmento"));
       const limite = estado.estadisticas[estado.empresaId] && estado.estadisticas[estado.empresaId].contrato_vectorial.longitud_maxima;
+      const listaFragmentos = nucleo.crear("div", "lista-fragmentos");
       datos.fragmentos.forEach(function (fragmento) {
         const texto = estado.vistaTexto === "embedding" ? fragmento.texto_embedding : fragmento.texto;
         const ficha = fragmentos.crear(fragmentos.desdeApi(Object.assign({}, fragmento, { texto: texto, titulo: datos.titulo }), {
@@ -190,8 +199,9 @@
           nucleo.barraTokens("Solapamiento", fragmento.tokens_solapamiento, limite)
         );
         ficha.querySelector(".fragmento-cuerpo").append(tokens);
-        detalle.append(ficha);
+        listaFragmentos.append(ficha);
       });
+      detalle.append(listaFragmentos);
       const destacado = detalle.querySelector(".destacado");
       if (destacado) {
         destacado.scrollIntoView({ block: "nearest" });

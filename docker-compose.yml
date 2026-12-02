@@ -1,19 +1,21 @@
-# Proyecto independiente de thepower-rag-pgvector. No reutilizar su red, volumen ni puerto.
-name: thepower-rag-chatbot
+# Instancia independiente de rag-pgvector-db (5433) y rag-chatbot-db (5434).
+# No reutilizar su red, su volumen ni su puerto. No interpolar la base ni el
+# puerto publicado: un .env de una versión anterior no puede redirigir este servicio.
+name: thepower-rag-corrective
 
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: rag-chatbot-db
+    container_name: rag-corrective-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
-      # Fijo: un .env de v1 con POSTGRES_DB=rag_multitenant no puede renombrar esta base.
-      POSTGRES_DB: rag_chatbot
+      # Fijo: rag_multitenant y rag_chatbot no pueden renombrar esta base.
+      POSTGRES_DB: rag_corrective
     ports:
-      # Fijo en localhost:5434. No interpolar POSTGRES_PORT: un .env antiguo publica 5433.
-      - "127.0.0.1:5434:5432"
+      # Fijo en localhost:5435. No interpolar POSTGRES_PORT.
+      - "127.0.0.1:5435:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -25,8 +27,8 @@ services:
 
 volumes:
   pgdata:
-    name: thepower-rag-chatbot_pgdata
+    name: thepower-rag-corrective_pgdata
 
 networks:
   default:
-    name: thepower-rag-chatbot_default
+    name: thepower-rag-corrective_default

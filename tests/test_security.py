@@ -1,13 +1,13 @@
 """Pruebas de aislamiento RLS y de privilegios de los tres roles de empresa.
 
-Usan solo la instancia S10. Las comprobaciones que necesitan filas siembran
-datos sintéticos con el rol administrador, porque los roles de empresa no
-pueden escribir, y los borran al terminar. No usan el corpus de S9 ni dependen
-de que S10 esté vacío o ya ingestado.
+Las comprobaciones que necesitan filas siembran datos sintéticos con el rol
+administrador, porque los roles de empresa no pueden escribir, y los borran al
+terminar. No dependen de un corpus previo.
 
-Ninguna escritura se intenta si la conexión no es rag_chatbot en 127.0.0.1:5434.
-La ejecución real queda pendiente de autorización: importar este módulo no abre
-PostgreSQL.
+Ninguna escritura se intenta si la conexión no es rag_corrective en
+127.0.0.1:5435. También se rechazan rag_multitenant, rag_chatbot y los puertos
+5433 y 5434. No hay fallback. La ejecución real queda pendiente de
+autorización: importar este módulo no abre PostgreSQL.
 
 Las fixtures no modifican secuencias: usan identificadores explícitos y
 comprueban que last_value e is_called permanecen iguales. Deben ejecutarse sin
@@ -37,10 +37,10 @@ if str(_RAIZ) not in sys.path:
 
 from src.config import (  # noqa: E402
     BASE_DATOS_ESPERADA,
-    BASE_DATOS_PROHIBIDA,
+    BASES_DATOS_PROHIBIDAS,
     HOST_ESPERADO,
     PUERTO_ESPERADO,
-    PUERTO_PROHIBIDO,
+    PUERTOS_PROHIBIDOS,
     USUARIO_ADMIN,
     ConfiguracionError,
     ROLES_POR_EMPRESA,
@@ -179,10 +179,10 @@ def test_constantes_de_aislamiento() -> None:
     assert ROLES_POR_EMPRESA[1] == "rag_empresa_1"
     assert ROLES_POR_EMPRESA[2] == "rag_empresa_2"
     assert ROLES_POR_EMPRESA[3] == "rag_empresa_3"
-    assert BASE_DATOS_ESPERADA == "rag_chatbot"
-    assert PUERTO_ESPERADO == 5434
-    assert BASE_DATOS_PROHIBIDA == "rag_multitenant"
-    assert PUERTO_PROHIBIDO == 5433
+    assert BASE_DATOS_ESPERADA == "rag_corrective"
+    assert PUERTO_ESPERADO == 5435
+    assert BASES_DATOS_PROHIBIDAS == frozenset({"rag_multitenant", "rag_chatbot"})
+    assert PUERTOS_PROHIBIDOS == frozenset({5433, 5434})
 
 
 def test_las_sentencias_no_usan_la_columna_documento() -> None:
@@ -207,17 +207,31 @@ def test_la_fixture_comprueba_s10_antes_de_insertar() -> None:
     funcion = fuente.split("\ndef _sembrar(", 1)[1].split("\ndef ", 1)[0]
     assert funcion.index("_exigir_s10") < funcion.index("INSERT INTO public.documentos")
     assert "rag_multitenant" not in funcion
+    assert "rag_chatbot" not in funcion
     assert "5433" not in funcion
-    assert "session_user" in _cuerpo("_exigir_s10")
+    assert "5434" not in funcion
+    guarda = _cuerpo("_exigir_s10")
+    assert "BASES_DATOS_PROHIBIDAS" in guarda
+    assert "PUERTOS_PROHIBIDOS" in guarda
+    assert "session_user" in guarda
 
 
-def test_la_guarda_rechaza_s9_sin_operar() -> None:
+@pytest.mark.parametrize(
+    ("puerto", "base"),
+    [
+        (5433, "rag_multitenant"),
+        (5434, "rag_chatbot"),
+        (5435, "rag_chatbot"),
+        (5433, "rag_corrective"),
+    ],
+)
+def test_la_guarda_rechaza_instancias_anteriores_sin_operar(puerto: int, base: str) -> None:
     """Puerto o base anteriores no llegan a ejecutar SQL."""
     conexion = _ConexionFalsa(
-        _Info(PUERTO_PROHIBIDO, BASE_DATOS_PROHIBIDA, HOST_ESPERADO, USUARIO_ADMIN),
-        (BASE_DATOS_PROHIBIDA, USUARIO_ADMIN),
+        _Info(puerto, base, HOST_ESPERADO, USUARIO_ADMIN),
+        (base, USUARIO_ADMIN),
     )
-    with pytest.raises(AssertionError, match="S10"):
+    with pytest.raises(AssertionError, match="rag_corrective"):
         _exigir_s10(conexion, usuario=USUARIO_ADMIN)
     assert conexion.rolled is True
     assert conexion.cursor_obj.consultas == []
@@ -227,9 +241,9 @@ def test_la_guarda_rechaza_una_sesion_distinta_de_s10() -> None:
     """La identidad del cliente no basta si la sesión está en otra base."""
     conexion = _ConexionFalsa(
         _Info(PUERTO_ESPERADO, BASE_DATOS_ESPERADA, HOST_ESPERADO, USUARIO_ADMIN),
-        (BASE_DATOS_PROHIBIDA, USUARIO_ADMIN, USUARIO_ADMIN),
+        ("rag_chatbot", USUARIO_ADMIN, USUARIO_ADMIN),
     )
-    with pytest.raises(AssertionError, match="S10"):
+    with pytest.raises(AssertionError, match="rag_corrective"):
         _exigir_s10(conexion, usuario=USUARIO_ADMIN)
     assert any("session_user" in consulta for consulta in conexion.cursor_obj.consultas)
     assert conexion.rolled is True
@@ -241,7 +255,7 @@ def test_la_guarda_rechaza_session_user_distinto() -> None:
         _Info(PUERTO_ESPERADO, BASE_DATOS_ESPERADA, HOST_ESPERADO, USUARIO_ADMIN),
         (BASE_DATOS_ESPERADA, USUARIO_ADMIN, "rag_empresa_1"),
     )
-    with pytest.raises(AssertionError, match="S10"):
+    with pytest.raises(AssertionError, match="rag_corrective"):
         _exigir_s10(conexion, usuario=USUARIO_ADMIN)
     assert conexion.rolled is True
 
@@ -405,11 +419,11 @@ def test_contrato_vectorial_no_tiene_rls_y_coincide_si_existe(empresa_id: int) -
         empresa_id,
         """
         SELECT
-            relrowsecurity,
-            relforcerowsecurity,
-            (SELECT COUNT(*)::int FROM pg_policy WHERE polrelid = oid)
-        FROM pg_class
-        WHERE oid = 'public.contrato_vectorial'::regclass
+            c.relrowsecurity,
+            c.relforcerowsecurity,
+            (SELECT COUNT(*)::int FROM pg_policy WHERE polrelid = c.oid)
+        FROM pg_class AS c
+        WHERE c.oid = 'public.contrato_vectorial'::regclass
         """,
     )
     assert habilitado is False
@@ -663,16 +677,16 @@ def _exigir_s10(conexion: Any, *, usuario: str) -> None:
     if (
         type(info.port) is not int
         or info.port != PUERTO_ESPERADO
-        or info.port == PUERTO_PROHIBIDO
+        or info.port in PUERTOS_PROHIBIDOS
         or info.dbname != BASE_DATOS_ESPERADA
-        or info.dbname == BASE_DATOS_PROHIBIDA
+        or info.dbname in BASES_DATOS_PROHIBIDAS
         or info.host != HOST_ESPERADO
         or info.user != usuario
     ):
         conexion.rollback()
         raise AssertionError(
-            "Se aborta antes de operar: la conexión no es la instancia S10 "
-            "o el rol cliente no es el solicitado."
+            "Se aborta antes de operar: la conexión no es rag_corrective "
+            "en 127.0.0.1:5435 o el rol cliente no es el solicitado."
         )
     with conexion.cursor() as cursor:
         cursor.execute("SELECT current_database(), current_user, session_user")
@@ -681,13 +695,13 @@ def _exigir_s10(conexion: Any, *, usuario: str) -> None:
         fila is None
         or len(fila) != 3
         or fila[0] != BASE_DATOS_ESPERADA
-        or fila[0] == BASE_DATOS_PROHIBIDA
+        or fila[0] in BASES_DATOS_PROHIBIDAS
         or fila[1] != usuario
         or fila[2] != usuario
     ):
         conexion.rollback()
         raise AssertionError(
-            "Se aborta antes de operar: la sesión PostgreSQL no pertenece a S10 "
+            "Se aborta antes de operar: la sesión PostgreSQL no es rag_corrective "
             "o el rol efectivo no es el solicitado."
         )
 

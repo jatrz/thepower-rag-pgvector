@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -141,7 +142,7 @@ def test_abstencion_citas_y_aislamiento() -> None:
 
 def test_golden_set_integro_y_versionado() -> None:
     golden = cargar_golden()
-    assert len(golden.casos) == 30
+    assert len(golden.casos) == 25
     assert golden.estado == "propuesta_asistida_pendiente_revision"
     conteo = {}
     for caso in golden.casos:
@@ -150,13 +151,20 @@ def test_golden_set_integro_y_versionado() -> None:
             assert caso.referencias == ()
             assert caso.respuesta_esperada == AUSENCIA
     assert conteo == {
-        (1, "respondible"): 16,
-        (1, "no_respondible"): 4,
+        (1, "respondible"): 6,
+        (1, "no_respondible"): 9,
         (2, "respondible"): 4,
         (2, "no_respondible"): 1,
         (3, "respondible"): 4,
         (3, "no_respondible"): 1,
     }
+    crudo = json.loads((_RAIZ / "data" / "evaluacion" / "golden_set.json").read_text(encoding="utf-8"))
+    categorias = {}
+    for caso in crudo["casos"]:
+        if caso["empresa_id"] != 1:
+            continue
+        categorias[caso["categoria"]] = categorias.get(caso["categoria"], 0) + 1
+    assert categorias == {"interna": 6, "externa": 5, "ambigua": 4}
     cubiertos = {
         (caso.empresa_id, referencia.documento_id)
         for caso in golden.casos

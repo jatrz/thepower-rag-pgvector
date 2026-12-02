@@ -1,0 +1,149 @@
+{
+  "comparativa_id": "comparativa-6061a09b1788",
+  "caso_id": "eh-08",
+  "pregunta": "¿Cuál es la dirección postal oficial del Palau de la Música Catalana publicada por el recinto?",
+  "respuesta": "La dirección postal oficial del Palau de la Música Catalana es Carrer Palau de la Música, 4-6, 08003 Barcelona, España.",
+  "instrumentacion": {
+    "traza": {
+      "sistema": "crag",
+      "ruta": "correctiva",
+      "decision": "correctiva: hay fragmentos irrelevantes o la cobertura no es completa",
+      "nodos": [
+        {
+          "nombre": "recuperar",
+          "orden": 1,
+          "duracion_s": 0.046832
+        },
+        {
+          "nombre": "evaluar_documentos",
+          "orden": 2,
+          "duracion_s": 12.853469
+        },
+        {
+          "nombre": "reescribir_consulta",
+          "orden": 3,
+          "duracion_s": 13.312682
+        },
+        {
+          "nombre": "buscar_web",
+          "orden": 4,
+          "duracion_s": 2.282768
+        },
+        {
+          "nombre": "generar",
+          "orden": 5,
+          "duracion_s": 15.575633
+        }
+      ],
+      "evaluaciones": [
+        {
+          "documento_id": "eh-catalogo",
+          "numero": 5,
+          "relevante": false
+        },
+        {
+          "documento_id": "eh-catalogo",
+          "numero": 12,
+          "relevante": false
+        },
+        {
+          "documento_id": "eh-catalogo",
+          "numero": 8,
+          "relevante": false
+        },
+        {
+          "documento_id": "eh-catalogo",
+          "numero": 3,
+          "relevante": false
+        }
+      ],
+      "reescritura": {
+        "estado": "aceptada",
+        "consulta": "dirección postal oficial Palau de la Música Catalana"
+      },
+      "busqueda": {
+        "estado": "disponible",
+        "resultados": [
+          {
+            "titulo": "Palau de la Música Catalana in Barcelona, Catalunya, Spain",
+            "url": "https://www.barcelona-tourist-guide.com/en/attractions/palau-de-la-musica-catalana-barcelona.html",
+            "citada": false,
+            "puntuacion": 0.76242405
+          },
+          {
+            "titulo": "Visit the Palau | Discover the Palau | Palau de la Música Catalana",
+            "url": "https://www.palaumusica.cat/en/discover-the-palau_1633301",
+            "citada": true,
+            "puntuacion": 0.75689703
+          },
+          {
+            "titulo": "Information and services | Contact and opening hours | Palau de la Música Catalana",
+            "url": "https://www.palaumusica.cat/en/contacte",
+            "citada": true,
+            "puntuacion": 0.72845864
+          },
+          {
+            "titulo": "PALAU DE LA MÚSICA CATALANA - Updated November 2026 - 143 Reviews - 557 Photos - Carrer del Palau de la Música, 4-6, Barcelona, Spain - Performing Arts - Phone Number - Yelp",
+            "url": "https://www.yelp.com/biz/palau-de-la-m%C3%BAsica-catalana-barcelona-3?start=60",
+            "citada": false,
+            "puntuacion": 0.6972998
+          },
+          {
+            "titulo": "Palacio de la Música Catalana - Wikipedia, la enciclopedia libre",
+            "url": "https://es.wikipedia.org/wiki/Palau_de_la_M%C3%BAsica_Catalana",
+            "citada": false,
+            "puntuacion": 0.661267
+          }
+        ],
+        "proveedor": "tavily",
+        "obtenidos": 5,
+        "aceptados": 5
+      },
+      "citados_internos": [],
+      "citados_externos": [
+        "https://www.palaumusica.cat/en/discover-the-palau_1633301",
+        "https://www.palaumusica.cat/en/contacte"
+      ],
+      "llamadas_gemini": 3,
+      "busquedas_externas": 1,
+      "abstencion": false,
+      "errores": [],
+      "duracion_total_s": 44.082107
+    },
+    "fragmentos": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 5,
+        "texto": "Identificador EVT-004. Nombre: Clásicos en el Palau. Ciudad: Valencia. Categoría del catálogo: concierto. Fecha: 2026-09-20. Precio: 42.0. Disponibilidad: 60.",
+        "similitud": 0.5006608366966248
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 12,
+        "texto": "Identificador EVT-011. Nombre: Rock en La Latina. Ciudad: Madrid. Categoría del catálogo: concierto. Fecha: 2026-06-27. Precio: 26.0. Disponibilidad: 210.",
+        "similitud": 0.4741513133049011
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 8,
+        "texto": "Identificador EVT-007. Nombre: Maratón Nocturna del Puerto. Ciudad: Barcelona. Categoría del catálogo: deporte. Fecha: 2026-11-07. Precio: 18.0. Disponibilidad: 140.",
+        "similitud": 0.45532113313674927
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 3,
+        "texto": "Identificador EVT-002. Nombre: Valencia Jazz al Atardecer. Ciudad: Valencia. Categoría del catálogo: concierto. Fecha: 2026-07-03. Precio: 35.0. Disponibilidad: 95.",
+        "similitud": 0.44091631296027667
+      }
+    ],
+    "duracion_total_s": 44.082107
+  }
+}

@@ -1,6 +1,6 @@
--- Esquema relacional de Enterprise RAG v2.
--- Ejecutar con psql como rag_admin, conectado a rag_chatbot:
---   psql -h 127.0.0.1 -p 5434 -U rag_admin -d rag_chatbot -f sql/02_schema.sql
+-- Esquema relacional de Enterprise RAG v3.
+-- Ejecutar con psql como rag_admin, conectado a rag_corrective:
+--   psql -h 127.0.0.1 -p 5435 -U rag_admin -d rag_corrective -f sql/02_schema.sql
 -- Requiere sql/01_extensions.sql. No inserta datos ni crea roles.
 -- Habilita y fuerza RLS; las políticas se configuran en sql/03_security.sql.
 --
@@ -24,17 +24,18 @@
 
 \set ON_ERROR_STOP on
 
--- Aborta antes de abrir la transacción si la base activa no es rag_chatbot.
+-- Aborta antes de abrir la transacción si la base activa no es rag_corrective.
 DO $$
 BEGIN
-    IF current_database() = 'rag_multitenant' THEN
+    IF current_database() IN ('rag_multitenant', 'rag_chatbot') THEN
         RAISE EXCEPTION
-            'Rechazado: rag_multitenant pertenece a la infraestructura anterior. Este script solo puede ejecutarse en rag_chatbot.';
+            'Rechazado: % pertenece a una infraestructura anterior. Este script solo puede ejecutarse en rag_corrective. No hay fallback.',
+            current_database();
     END IF;
 
-    IF current_database() <> 'rag_chatbot' THEN
+    IF current_database() <> 'rag_corrective' THEN
         RAISE EXCEPTION
-            'Ejecute este script en rag_chatbot, no en %',
+            'Ejecute este script en rag_corrective, no en %',
             current_database();
     END IF;
 
@@ -62,9 +63,15 @@ BEGIN
             current_user;
     END IF;
 
-    IF current_database() <> 'rag_chatbot' THEN
+    IF current_database() IN ('rag_multitenant', 'rag_chatbot') THEN
         RAISE EXCEPTION
-            'Ejecute este script en rag_chatbot, no en %',
+            'Rechazado: % pertenece a una infraestructura anterior. Este script solo puede ejecutarse en rag_corrective. No hay fallback.',
+            current_database();
+    END IF;
+
+    IF current_database() <> 'rag_corrective' THEN
+        RAISE EXCEPTION
+            'Ejecute este script en rag_corrective, no en %',
             current_database();
     END IF;
 

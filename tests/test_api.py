@@ -287,7 +287,7 @@ def test_empresas_devuelve_solo_identidades_publicas(cliente: TestClient) -> Non
         for empresa_id in EMPRESAS
     ]
     assert [empresa["nombre"] for empresa in cuerpo["empresas"]] == [
-        "Hornos Alba",
+        "EventHub",
         "Clínica Sonrisa",
         "Ruta Norte",
     ]
@@ -519,7 +519,7 @@ def test_aislamiento_verificado_usa_la_pregunta_fija(
     monkeypatch: pytest.MonkeyPatch,
     sin_servicios_externos: dict[str, Any],
 ) -> None:
-    """La prueba ignora el cuerpo y consulta solo a Hornos Alba y Clínica Sonrisa."""
+    """La prueba ignora el cuerpo y consulta solo a EventHub y Clínica Sonrisa."""
     llamadas: list[tuple[int, str]] = []
     monkeypatch.setattr("src.rag.responder", lambda empresa_id, pregunta: _responder_aislamiento(llamadas, empresa_id, pregunta))
     respuesta = cliente.post("/api/aislamiento", json={"empresa_id": 3, "pregunta": "otra pregunta"})
@@ -532,7 +532,7 @@ def test_aislamiento_verificado_usa_la_pregunta_fija(
     assert cuerpo["aislamiento_verificado"] is True
     assert cuerpo["resultado_global"] == RESULTADO_VERIFICADO
     assert [empresa["empresa_id"] for empresa in cuerpo["empresas"]] == [1, 2]
-    assert cuerpo["empresas"][0]["nombre_empresa"] == "Hornos Alba"
+    assert cuerpo["empresas"][0]["nombre_empresa"] == "EventHub"
     assert cuerpo["empresas"][0]["respuesta"] == SIN_INFORMACION
     assert cuerpo["empresas"][0]["fuentes"] == []
     assert "cs-guarderia" not in cuerpo["empresas"][0]["documentos_recuperados"]
@@ -671,7 +671,7 @@ def test_middleware_acepta_clientes_locales(host: str) -> None:
         respuesta = local.get("/api/empresas")
 
     assert respuesta.status_code == 200
-    assert respuesta.json()["empresas"][0]["nombre"] == "Hornos Alba"
+    assert respuesta.json()["empresas"][0]["nombre"] == "EventHub"
 
 
 @pytest.mark.parametrize("host", ["203.0.113.8", "10.0.0.8", "8.8.8.8"])

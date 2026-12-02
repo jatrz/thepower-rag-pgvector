@@ -1,4 +1,4 @@
-"""Pruebas aisladas de la configuración de la instancia chatbot.
+"""Pruebas aisladas de la configuración de la instancia corrective.
 
 No leen `.env`, `.env.multitenant` ni `.env.chatbot`, no abren PostgreSQL y no
 llaman a Gemini ni a Vertex AI. Todas las credenciales son ficticias.
@@ -18,10 +18,10 @@ if str(_RAIZ) not in sys.path:
 
 from src.config import (  # noqa: E402
     BASE_DATOS_ESPERADA,
-    BASE_DATOS_PROHIBIDA,
+    BASES_DATOS_PROHIBIDAS,
     HOST_ESPERADO,
     PUERTO_ESPERADO,
-    PUERTO_PROHIBIDO,
+    PUERTOS_PROHIBIDOS,
     ConfiguracionAdmin,
     ConfiguracionEmpresa,
     ConfiguracionError,
@@ -68,12 +68,12 @@ def _entorno_nuevo() -> dict[str, str]:
     return {
         "POSTGRES_USER": "rag_admin",
         "POSTGRES_PASSWORD": CLAVE_ADMIN,
-        "POSTGRES_DB": "rag_chatbot",
+        "POSTGRES_DB": "rag_corrective",
         "POSTGRES_HOST": "127.0.0.1",
-        "POSTGRES_PORT": "5434",
-        "APP_DB_NAME": "rag_chatbot",
+        "POSTGRES_PORT": "5435",
+        "APP_DB_NAME": "rag_corrective",
         "APP_DB_HOST": "127.0.0.1",
-        "APP_DB_PORT": "5434",
+        "APP_DB_PORT": "5435",
         "RAG_EMPRESA_1_USER": "rag_empresa_1",
         "RAG_EMPRESA_1_PASSWORD": CLAVE_EMPRESA_1,
         "RAG_EMPRESA_1_ID": "1",
@@ -141,19 +141,23 @@ def entorno_aislado(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_constantes_de_la_instancia_nueva() -> None:
-    assert BASE_DATOS_ESPERADA == "rag_chatbot"
-    assert PUERTO_ESPERADO == 5434
+    assert BASE_DATOS_ESPERADA == "rag_corrective"
+    assert PUERTO_ESPERADO == 5435
     assert HOST_ESPERADO == "127.0.0.1"
-    assert BASE_DATOS_PROHIBIDA == "rag_multitenant"
-    assert PUERTO_PROHIBIDO == 5433
+    assert BASES_DATOS_PROHIBIDAS == frozenset({"rag_multitenant", "rag_chatbot"})
+    assert PUERTOS_PROHIBIDOS == frozenset({5433, 5434})
+    from src.api import HOST_LOCAL, PUERTO_LOCAL
+
+    assert HOST_LOCAL == "127.0.0.1"
+    assert PUERTO_LOCAL == 8002
 
 
 def test_acepta_la_configuracion_nueva(monkeypatch: pytest.MonkeyPatch) -> None:
-    _aplicar(monkeypatch, POSTGRES_DB="'rag_chatbot'", POSTGRES_PORT=" 5434 ")
+    _aplicar(monkeypatch, POSTGRES_DB="'rag_corrective'", POSTGRES_PORT=" 5435 ")
     admin = configuracion_admin()
     assert admin.host == "127.0.0.1"
-    assert admin.puerto == 5434
-    assert admin.base_datos == "rag_chatbot"
+    assert admin.puerto == 5435
+    assert admin.base_datos == "rag_corrective"
     assert admin.usuario == "rag_admin"
     assert admin.contrasena == CLAVE_ADMIN
 
@@ -164,8 +168,8 @@ def test_acepta_la_configuracion_nueva(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         empresa = configuracion_empresa(empresa_id)
         assert empresa.host == "127.0.0.1"
-        assert empresa.puerto == 5434
-        assert empresa.base_datos == "rag_chatbot"
+        assert empresa.puerto == 5435
+        assert empresa.base_datos == "rag_corrective"
         assert empresa.usuario == rol
         assert empresa.rol_esperado == rol
         assert empresa.contrasena == clave
@@ -185,7 +189,7 @@ def test_representacion_oculta_las_contrasenas(
 
 @pytest.mark.parametrize(
     "base",
-    ["rag_multitenant", "RAG_CHATBOT", "postgres", "rag_chatbot_old"],
+    ["rag_multitenant", "rag_chatbot", "RAG_CHATBOT", "postgres", "rag_chatbot_old"],
 )
 def test_rechaza_la_base_anterior_y_cualquier_otra(
     monkeypatch: pytest.MonkeyPatch,
@@ -196,8 +200,11 @@ def test_rechaza_la_base_anterior_y_cualquier_otra(
         configuracion_admin()
     with pytest.raises(ConfiguracionError) as empresa:
         configuracion_empresa(1)
-    assert "rag_chatbot" in str(admin.value)
+    assert "rag_corrective" in str(admin.value)
     assert base in str(admin.value)
+    if base in BASES_DATOS_PROHIBIDAS:
+        assert "infraestructura anterior" in str(admin.value)
+        assert "No hay fallback" in str(admin.value)
     _sin_secretos(str(admin.value))
     _sin_secretos(str(empresa.value))
     with pytest.raises(ConfiguracionError):
@@ -206,7 +213,7 @@ def test_rechaza_la_base_anterior_y_cualquier_otra(
         conectar_empresa(2)
 
 
-@pytest.mark.parametrize("puerto", ["5433", " 5433 ", "5432", "5435", "65536"])
+@pytest.mark.parametrize("puerto", ["5433", " 5433 ", "5434", " 5434 ", "5432", "8002", "65536"])
 def test_rechaza_el_puerto_anterior_y_cualquier_otro(
     monkeypatch: pytest.MonkeyPatch,
     puerto: str,
@@ -216,7 +223,11 @@ def test_rechaza_el_puerto_anterior_y_cualquier_otro(
         configuracion_admin()
     with pytest.raises(ConfiguracionError) as empresa:
         configuracion_empresa(3)
-    _sin_secretos(str(admin.value))
+    texto = str(admin.value)
+    if puerto.strip() in {"5433", "5434"}:
+        assert "infraestructura anterior" in texto
+        assert "No hay fallback" in texto
+    _sin_secretos(texto)
     _sin_secretos(str(empresa.value))
     with pytest.raises(ConfiguracionError):
         conectar_admin()
@@ -228,9 +239,13 @@ def test_rechaza_el_puerto_anterior_y_cualquier_otro(
     ("cambios", "falla_admin", "falla_empresa"),
     [
         ({"POSTGRES_DB": "rag_multitenant"}, True, False),
+        ({"POSTGRES_DB": "rag_chatbot"}, True, False),
         ({"APP_DB_NAME": "rag_multitenant"}, False, True),
+        ({"APP_DB_NAME": "rag_chatbot"}, False, True),
         ({"POSTGRES_PORT": "5433"}, True, False),
+        ({"POSTGRES_PORT": "5434"}, True, False),
         ({"APP_DB_PORT": "5433"}, False, True),
+        ({"APP_DB_PORT": "5434"}, False, True),
         ({"POSTGRES_HOST": "localhost"}, True, False),
         ({"APP_DB_HOST": "localhost"}, False, True),
         ({"POSTGRES_DB": "rag_chatbot", "POSTGRES_PORT": "5433"}, True, False),
@@ -264,8 +279,8 @@ def test_rechaza_configuraciones_mixtas(
         admin = configuracion_admin()
         assert (admin.host, admin.puerto, admin.base_datos) == (
             "127.0.0.1",
-            5434,
-            "rag_chatbot",
+            5435,
+            "rag_corrective",
         )
     if falla_empresa:
         with pytest.raises(ConfiguracionError) as exc:
@@ -277,8 +292,8 @@ def test_rechaza_configuraciones_mixtas(
         empresa = configuracion_empresa(1)
         assert (empresa.host, empresa.puerto, empresa.base_datos) == (
             "127.0.0.1",
-            5434,
-            "rag_chatbot",
+            5435,
+            "rag_corrective",
         )
 
 
@@ -290,6 +305,7 @@ def test_rechaza_configuraciones_mixtas(
         "::1",
         "rag-pgvector-db",
         "rag-chatbot-db",
+        "rag-corrective-db",
         "10.0.0.8",
         "127.0.0.2",
         "127.0.0.1.local",
@@ -334,8 +350,8 @@ def test_variable_de_proceso_antigua_no_elude_la_validacion(
 
     def _dotenv_nuevo(*args: object, **kwargs: object) -> bool:
         assert kwargs.get("override") is False
-        os.environ.setdefault("POSTGRES_DB", "rag_chatbot")
-        os.environ.setdefault("POSTGRES_PORT", "5434")
+        os.environ.setdefault("POSTGRES_DB", "rag_corrective")
+        os.environ.setdefault("POSTGRES_PORT", "5435")
         return False
 
     monkeypatch.setattr(config, "load_dotenv", _dotenv_nuevo)
@@ -380,8 +396,8 @@ def test_los_alias_libpq_no_sustituyen_las_variables(
 ) -> None:
     _aplicar(monkeypatch)
     monkeypatch.delenv("POSTGRES_DB", raising=False)
-    monkeypatch.setenv("PGPORT", "5434")
-    monkeypatch.setenv("PGDATABASE", "rag_chatbot")
+    monkeypatch.setenv("PGPORT", "5435")
+    monkeypatch.setenv("PGDATABASE", "rag_corrective")
     monkeypatch.setenv("PGHOST", "127.0.0.1")
     with pytest.raises(ConfiguracionError) as exc:
         configuracion_admin()
@@ -396,10 +412,10 @@ def test_una_aceptacion_previa_no_autoriza_el_entorno_posterior(
 ) -> None:
     _aplicar(monkeypatch)
     aceptada = configuracion_admin()
-    monkeypatch.setenv("APP_DB_NAME", "rag_multitenant")
-    monkeypatch.setenv("POSTGRES_PORT", "5433")
-    assert aceptada.puerto == 5434
-    assert aceptada.base_datos == "rag_chatbot"
+    monkeypatch.setenv("APP_DB_NAME", "rag_chatbot")
+    monkeypatch.setenv("POSTGRES_PORT", "5434")
+    assert aceptada.puerto == 5435
+    assert aceptada.base_datos == "rag_corrective"
     with pytest.raises(ConfiguracionError):
         configuracion_admin()
     with pytest.raises(ConfiguracionError):
@@ -457,7 +473,7 @@ def test_construccion_directa_tambien_rechaza_el_destino_anterior() -> None:
     with pytest.raises(ConfiguracionError) as puerto:
         ConfiguracionAdmin(
             host="127.0.0.1",
-            puerto=5433,
+            puerto=5434,
             base_datos="rag_chatbot",
             usuario="rag_admin",
             contrasena=CLAVE_ADMIN,
@@ -467,7 +483,7 @@ def test_construccion_directa_tambien_rechaza_el_destino_anterior() -> None:
             empresa_id=1,
             nombre="Hornos Alba",
             host="127.0.0.1",
-            puerto=5434,
+            puerto=5435,
             base_datos="rag_multitenant",
             usuario="rag_empresa_1",
             rol_esperado="rag_empresa_1",
@@ -478,11 +494,38 @@ def test_construccion_directa_tambien_rechaza_el_destino_anterior() -> None:
             empresa_id=1,
             nombre="Hornos Alba",
             host="127.0.0.1",
-            puerto=5434,
-            base_datos="rag_chatbot",
+            puerto=5435,
+            base_datos="rag_corrective",
             usuario="rag_admin",
             rol_esperado="rag_empresa_1",
             contrasena=CLAVE_EMPRESA_1,
         )
     for exc in (puerto, base, admin):
         _sin_secretos(str(exc.value))
+        assert "change-me-admin-password" not in str(exc.value)
+
+
+def test_compose_y_ejemplo_fijan_la_instancia_corrective() -> None:
+    """Comprueba los archivos versionados sin leer .env ni arrancar contenedores."""
+    compose = (_RAIZ / "docker-compose.yml").read_text(encoding="utf-8")
+    ejemplo = (_RAIZ / ".env.example").read_text(encoding="utf-8")
+    assert "name: thepower-rag-corrective" in compose
+    assert "container_name: rag-corrective-db" in compose
+    assert "image: pgvector/pgvector:pg16" in compose
+    assert "POSTGRES_DB: rag_corrective" in compose
+    assert '"127.0.0.1:5435:5432"' in compose
+    assert "thepower-rag-corrective_pgdata" in compose
+    assert "thepower-rag-corrective_default" in compose
+    puertos = compose.split("ports:", 1)[1].split("volumes:", 1)[0]
+    assert '${POSTGRES_PORT' not in puertos
+    assert "127.0.0.1:5435:5432" in puertos
+    assert "${POSTGRES_DB" not in compose
+    assert "rag-pgvector-db" not in compose.split("services:", 1)[1]
+    assert "rag-chatbot-db" not in compose.split("services:", 1)[1]
+    assert "POSTGRES_DB=rag_corrective" in ejemplo
+    assert "APP_DB_NAME=rag_corrective" in ejemplo
+    assert "POSTGRES_PORT=5435" in ejemplo
+    assert "APP_DB_PORT=5435" in ejemplo
+    assert "POSTGRES_PASSWORD=change-me-admin-password" in ejemplo
+    assert "VERTEX_PROJECT=tu-proyecto-vertex" in ejemplo
+    assert "No hay fallback" in ejemplo

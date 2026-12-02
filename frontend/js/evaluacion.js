@@ -152,9 +152,9 @@
     contenedor.append(panel);
   }
 
-  function montar(raizNodo, estado) {
+  function montar(raizNodo, estado, acciones) {
     nucleo.limpiar(raizNodo);
-    const titulo = nucleo.crear("h2", "", "Evaluación RAG");
+    const titulo = nucleo.crear("h2", "", "Evaluación comparativa: RAG básico vs. Corrective RAG");
     titulo.id = "titulo-evaluacion";
     const contexto = nucleo.crear("p", "nota", "");
     const formulario = nucleo.crear("form", "formulario-eval");
@@ -209,14 +209,25 @@
     );
     laboratorio.querySelector("label").append(document.createTextNode(" "));
     laboratorio.querySelector("label").append(selectorK);
-    raizNodo.append(
-      nucleo.crear("div", "encabezado-seccion", ""),
-      nucleo.crear("p", "intro-texto", "Analiza la calidad de la recuperación semántica y la fidelidad de las respuestas generadas."),
+    const comparativa = nucleo.crear("section", "panel comparativa-sistemas");
+    const diagnostico = document.createElement("details");
+    diagnostico.className = "tecnico diagnostico-avanzado";
+    const sumarioDiagnostico = document.createElement("summary");
+    sumarioDiagnostico.textContent = "Diagnóstico avanzado de recuperación";
+    diagnostico.append(
+      sumarioDiagnostico,
+      nucleo.crear("p", "nota", "Evaluación RAG de recuperación anterior. Precision@K, Recall@K, MRR, nDCG y fidelidad no son las métricas de la comparativa entre RAG básico y Corrective RAG. No se reutilizan resultados incompatibles."),
       contexto,
       formulario,
       resultado,
       laboratorio,
       reserva
+    );
+    raizNodo.append(
+      nucleo.crear("div", "encabezado-seccion", ""),
+      nucleo.crear("p", "intro-texto", "La comparativa de los dos sistemas es el contenido principal. Top-K 4 en ambos. Una ejecución pendiente no se muestra como cero."),
+      comparativa,
+      diagnostico
     );
     raizNodo.querySelector(".encabezado-seccion").append(titulo);
     function pintarContexto() {
@@ -404,12 +415,422 @@
         }
       }
     });
+    let comparativaEnCurso = false;
+    let comparativaSeleccionada = "";
+    let filtroCategoria = "todas";
+    let filtroEstado = "todos";
+    let modoValoracion = "asistida";
+    function valorJuicio(valor) {
+      if (valor === "pendiente" || valor === null || valor === undefined) {
+        return "—";
+      }
+      return String(valor);
+    }
+    function etiquetaCategoria(valor) {
+      if (valor === "interna") {
+        return "Interna";
+      }
+      if (valor === "externa") {
+        return "Externa";
+      }
+      if (valor === "ambigua") {
+        return "Ambigua";
+      }
+      return "Sin categoría";
+    }
+    function etiquetaEjecucion(valor) {
+      if (valor === "persistida") {
+        return "Ejecución persistida";
+      }
+      if (valor === "incompleta") {
+        return "Ejecución incompleta";
+      }
+      if (valor === "pendiente") {
+        return "Pendiente de ejecución";
+      }
+      return "Pendiente de ejecución";
+    }
+    function contar(casos, sistema, predicado) {
+      return casos.filter(function (caso) {
+        return predicado(caso[sistema] || {}, caso);
+      }).length;
+    }
+    function campoVisible(juicio, campo) {
+      return contratos.valoracionVisible(juicio, campo, modoValoracion);
+    }
+    function resumenCampo(casos, sistema, campo) {
+      const si = contar(casos, sistema, function (juicio) { return campoVisible(juicio, campo) === "si"; });
+      const no = contar(casos, sistema, function (juicio) { return campoVisible(juicio, campo) === "no"; });
+      const pendientes = contar(casos, sistema, function (juicio) { return campoVisible(juicio, campo) === "pendiente"; });
+      if (si + no === 0) {
+        return pendientes ? "Pendiente · " + pendientes + " pendientes" : "Pendiente";
+      }
+      return si + " / " + (si + no) + (pendientes ? " · " + pendientes + " pendientes" : "");
+    }
+    function valorSistema(datos, sistema, campo) {
+      if (!datos || datos.ejecucion_real !== true) {
+        return campo === "tiempo" ? "—" : "Pendiente";
+      }
+      const casos = datos.casos || [];
+      const total = casos.length || 0;
+      if (campo === "evaluadas") {
+        return contar(casos, sistema, function (juicio) { return typeof juicio.tiempo_s === "number"; }) + " / " + total;
+      }
+      if (campo === "correctas" || campo === "citas" || campo === "alucinaciones") {
+        const clave = campo === "correctas" ? "respuesta_correcta" : campo === "citas" ? "citacion_valida" : "informacion_inventada";
+        return resumenCampo(casos, sistema, clave);
+      }
+      if (campo === "abstenciones") {
+        const clave = sistema === "basico" ? "rag_basico" : "crag";
+        const esperadas = casos.filter(function (caso) {
+          return caso.contrato && caso.contrato[clave] === "abstencion";
+        }).length;
+        const justificadas = contar(casos, sistema, function (juicio) {
+          return juicio.abstencion === true && contratos.cierreDeJuicio(juicio) !== "error" && campoVisible(juicio, "respuesta_correcta") === "si";
+        });
+        const errores = contar(casos, sistema, function (juicio) { return contratos.cierreDeJuicio(juicio) === "error"; });
+        return "Justificadas: " + justificadas + " / " + esperadas + ". Terminaciones por error: " + errores;
+      }
+      const resumen = datos.tarjetas && datos.tarjetas[sistema];
+      return resumen && typeof resumen.tiempo_medio_s === "number" ? nucleo.formatearDuracion(resumen.tiempo_medio_s) : "—";
+    }
+    function tarjetaDoble(titulo, ayuda, basico, crag) {
+      const tarjeta = nucleo.crear("article", "golden-tarjeta");
+      tarjeta.append(
+        nucleo.crear("span", "", titulo),
+        nucleo.crear("strong", "", "RAG básico: " + basico),
+        nucleo.crear("strong", "", "CRAG: " + crag),
+        nucleo.crear("p", "nota", ayuda)
+      );
+      return tarjeta;
+    }
+    function pintarComparativa(datos) {
+      nucleo.limpiar(comparativa);
+      comparativa.append(nucleo.crear("h3", "", "RAG básico frente a Corrective RAG"));
+      const disponibles = datos && datos.disponibles || [];
+      if (disponibles.length > 1) {
+        const selectorEjecucion = document.createElement("select");
+        selectorEjecucion.setAttribute("aria-label", "Seleccionar comparativa persistida");
+        disponibles.forEach(function (item) {
+          const opcion = document.createElement("option");
+          opcion.value = item.id;
+          const procedencia = item.procedencia && item.procedencia.tipo === "correccion_crag" ? "CRAG corregido" : "comparativa original";
+          opcion.textContent = item.id + " — " + procedencia;
+          opcion.selected = item.id === datos.id;
+          selectorEjecucion.append(opcion);
+        });
+        selectorEjecucion.addEventListener("change", function () {
+          comparativaSeleccionada = selectorEjecucion.value;
+          cargarComparativa();
+        });
+        comparativa.append(selectorEjecucion);
+      }
+      if (datos && datos.procedencia && datos.procedencia.tipo === "correccion_crag") {
+        comparativa.append(nucleo.crear(
+          "p",
+          "nota",
+          "CRAG corregido. RAG básico reutilizado de " + datos.procedencia.referencia_id + " sin nuevas llamadas. Ejecución " + (datos.modo_ejecucion || "no indicada") + "."
+        ));
+      }
+      if (!datos) {
+        comparativa.append(nucleo.crear("p", "vacio", "Cargando la comparativa…"));
+        return;
+      }
+      const distribucion = datos.distribucion || {};
+      const total = (datos.casos || []).length;
+      comparativa.append(nucleo.crear(
+        "p",
+        "meta",
+        "Top-K " + (datos.top_k || 4) + " para ambos sistemas. " + total + " preguntas: " + (distribucion.interna || 0) + " internas, " + (distribucion.externa || 0) + " externas y " + (distribucion.ambigua || 0) + " ambiguas o fuera de tema. Golden Set " + (datos.version_golden || "no indicado") + ". Estado: " + etiquetaEjecucion(datos.estado) + ". Progreso: " + ((datos.progreso && datos.progreso.hechas) || 0) + " / " + ((datos.progreso && datos.progreso.total) || total * 2) + "."
+      ));
+      const completa = datos.estado === "persistida" && datos.progreso && datos.progreso.completa === true;
+      const lanzar = nucleo.crear("button", "principal", completa ? "Comparativa ya persistida" : datos.estado === "incompleta" ? "Reanudar comparativa" : "Ejecutar comparativa real");
+      lanzar.type = "button";
+      lanzar.disabled = comparativaEnCurso || completa;
+      lanzar.addEventListener("click", async function () {
+        const casos = (datos.casos || []).length;
+        const aceptado = globalThis.confirm("Se ejecutarán como máximo " + casos + " preguntas en RAG básico y " + casos + " en CRAG. Las ya persistidas no se repiten. Son llamadas reales a Gemini y, si procede, a búsqueda web. ¿Confirmas?");
+        if (!aceptado) {
+          return;
+        }
+        comparativaEnCurso = true;
+        lanzar.disabled = true;
+        try {
+          const respuesta = await nucleo.solicitar("/api/evaluacion/comparativa", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ empresa_id: estado.empresaId, confirmar: true })
+          }, null);
+          pintarComparativa(respuesta);
+          nucleo.anunciar("Comparativa persistida.");
+        } catch (fallo) {
+          comparativa.append(nucleo.crear("p", "error", nucleo.mensajeError(fallo)));
+        } finally {
+          comparativaEnCurso = false;
+          if (lanzar.isConnected) {
+            lanzar.disabled = completa;
+          }
+        }
+      });
+      comparativa.append(lanzar, nucleo.crear("p", "nota", datos.aviso || "Los estados pendientes no equivalen a cero."));
+      comparativa.append(nucleo.segmento([
+        { valor: "asistida", texto: "Revisión asistida" },
+        { valor: "automatica", texto: "Evaluación automática" }
+      ], modoValoracion, function (valor) {
+        modoValoracion = valor;
+        pintarComparativa(datos);
+      }, "Modo de valoración"));
+      comparativa.append(nucleo.crear(
+        "p",
+        "nota",
+        modoValoracion === "asistida"
+          ? "Revisión asistida, no validación humana independiente. Los pendientes se conservan y no se convierten en negativos."
+          : "Evaluación automática original. No modifica ni sustituye las valoraciones de la revisión asistida."
+      ));
+      const tarjetas = nucleo.crear("div", "golden");
+      const ayudaModo = modoValoracion === "asistida"
+        ? "Usa la revisión asistida. Un pendiente no es un no."
+        : "Usa la evaluación automática original.";
+      [
+        ["Preguntas evaluadas", "Solo cuenta una ejecución real. Antes de ejecutarla permanece pendiente.", "evaluadas"],
+        ["Respuestas correctas", ayudaModo, "correctas"],
+        ["Citación válida", "No aplicable no entra en el denominador. " + ayudaModo, "citas"],
+        ["Información inventada", "No se publica un cero si el campo sigue pendiente. " + ayudaModo, "alucinaciones"],
+        ["Abstenciones", "Una terminación por error no cuenta como abstención justificada.", "abstenciones"],
+        ["Tiempo medio", "Solo existe si hay una ejecución real persistida.", "tiempo"]
+      ].forEach(function (par) {
+        tarjetas.append(tarjetaDoble(par[0], par[1], valorSistema(datos, "basico", par[2]), valorSistema(datos, "crag", par[2])));
+      });
+      comparativa.append(tarjetas);
+      const filtros = nucleo.crear("div", "filtros-comparativa");
+      const selectorCategoria = document.createElement("select");
+      selectorCategoria.setAttribute("aria-label", "Filtrar por categoría");
+      [["todas", "Todas las categorías"], ["interna", "Interna"], ["externa", "Externa"], ["ambigua", "Ambigua"]].forEach(function (par) {
+        const opcion = document.createElement("option");
+        opcion.value = par[0];
+        opcion.textContent = par[1];
+        opcion.selected = filtroCategoria === par[0];
+        selectorCategoria.append(opcion);
+      });
+      const selectorEstado = document.createElement("select");
+      selectorEstado.setAttribute("aria-label", "Filtrar por estado");
+      [["todos", "Todos los estados"], ["pendiente", "Pendiente"], ["resuelta", "Con juicio automático"], ["error", "Error"]].forEach(function (par) {
+        const opcion = document.createElement("option");
+        opcion.value = par[0];
+        opcion.textContent = par[1];
+        opcion.selected = filtroEstado === par[0];
+        selectorEstado.append(opcion);
+      });
+      selectorCategoria.addEventListener("change", function () {
+        filtroCategoria = selectorCategoria.value;
+        pintarComparativa(datos);
+      });
+      selectorEstado.addEventListener("change", function () {
+        filtroEstado = selectorEstado.value;
+        pintarComparativa(datos);
+      });
+      filtros.append(selectorCategoria, selectorEstado);
+      comparativa.append(filtros);
+      const contenedorTabla = nucleo.crear("div", "tabla-contenedor");
+      const tabla = document.createElement("table");
+      tabla.className = "tabla-metricas tabla-comparativa";
+      const cabecera = document.createElement("thead");
+      const grupos = document.createElement("tr");
+      ["ID", "Categoría", "Pregunta"].forEach(function (texto) {
+        const celda = document.createElement("th");
+        celda.textContent = texto;
+        celda.rowSpan = 2;
+        grupos.append(celda);
+      });
+      ["RAG básico", "Corrective RAG"].forEach(function (texto) {
+        const celda = document.createElement("th");
+        celda.textContent = texto;
+        celda.colSpan = 3;
+        grupos.append(celda);
+      });
+      const subgrupos = document.createElement("tr");
+      ["Correcta", "Cita válida", "Información inventada", "Correcta", "Cita válida", "Información inventada"].forEach(function (texto) {
+        subgrupos.append(nucleo.crear("th", "", texto));
+      });
+      cabecera.append(grupos, subgrupos);
+      tabla.append(cabecera);
+      const cuerpo = document.createElement("tbody");
+      (datos.casos || []).filter(function (caso) {
+        if (filtroCategoria !== "todas" && caso.categoria !== filtroCategoria) {
+          return false;
+        }
+        const juicios = [caso.basico || {}, caso.crag || {}];
+        if (filtroEstado === "pendiente") {
+          return juicios.some(function (juicio) {
+            return campoVisible(juicio, "respuesta_correcta") === "pendiente"
+              || campoVisible(juicio, "citacion_valida") === "pendiente"
+              || campoVisible(juicio, "informacion_inventada") === "pendiente";
+          });
+        }
+        if (filtroEstado === "resuelta") {
+          return juicios.some(function (juicio) {
+            return campoVisible(juicio, "respuesta_correcta") === "si" || campoVisible(juicio, "respuesta_correcta") === "no";
+          });
+        }
+        if (filtroEstado === "error") {
+          return juicios.some(function (juicio) { return juicio.juicio === "error" || contratos.cierreDeJuicio(juicio) === "error"; });
+        }
+        return true;
+      }).forEach(function (caso) {
+        const fila = document.createElement("tr");
+        [
+          caso.id,
+          etiquetaCategoria(caso.categoria),
+          caso.pregunta || ""
+        ].forEach(function (texto) {
+          fila.append(nucleo.crear("td", "", texto));
+        });
+        ["basico", "crag"].forEach(function (sistema) {
+          const juicio = caso[sistema] || {};
+          ["respuesta_correcta", "citacion_valida", "informacion_inventada"].forEach(function (campo) {
+            const celda = nucleo.crear("td", "");
+            celda.append(document.createTextNode(contratos.etiquetaJuicio(campoVisible(juicio, campo))));
+            if (campo === "respuesta_correcta") {
+              const cierre = contratos.cierreDeJuicio(juicio);
+              if (cierre === "error") {
+                celda.append(nucleo.crear("p", "meta", "Terminación por error"));
+              } else if (cierre === "abstencion") {
+                celda.append(nucleo.crear("p", "meta", "Abstención justificada"));
+              }
+            }
+            fila.append(celda);
+          });
+        });
+        cuerpo.append(fila);
+        const detalle = document.createElement("tr");
+        const celda = document.createElement("td");
+        celda.colSpan = 9;
+        const boton = nucleo.crear("button", "boton-texto", "Detalle de " + caso.id);
+        boton.type = "button";
+        boton.setAttribute("aria-expanded", "false");
+        const panel = nucleo.crear("div", "detalle-caso");
+        panel.hidden = true;
+        ["basico", "crag"].forEach(function (sistema) {
+          const juicio = caso[sistema] || {};
+          const clave = sistema === "basico" ? "rag_basico" : "crag";
+          panel.append(nucleo.crear(
+            "p",
+            "",
+            (sistema === "basico" ? "RAG básico" : "CRAG") + ": " + contratos.etiquetaContrato(caso.contrato && caso.contrato[clave]) + ". Abstención: " + (juicio.abstencion === true ? "Sí" : juicio.abstencion === false ? "No" : "Pendiente") + ". Duración: " + (typeof juicio.tiempo_s === "number" ? nucleo.formatearDuracion(juicio.tiempo_s) : "—") + "."
+          ));
+          if (juicio.respuesta) {
+            panel.append(nucleo.crear("p", "texto-largo", juicio.respuesta));
+          }
+          const traza = juicio.instrumentacion && juicio.instrumentacion.traza;
+          if (traza) {
+            const errores = Array.isArray(traza.errores) ? traza.errores.length : 0;
+            panel.append(nucleo.crear(
+              "p",
+              "meta",
+              "Ruta: " + (traza.ruta || "no registrada") + ". Decisión: " + (traza.decision || "no registrada") + ". Gemini: " + (typeof traza.llamadas_gemini === "number" ? traza.llamadas_gemini : "no disponible") + ". Tavily: " + (sistema === "basico" ? "No aplicable" : (typeof traza.busquedas_externas === "number" ? traza.busquedas_externas : "no disponible")) + ". " + (traza.ruta === "error" || errores ? "Terminación por error, distinta de una abstención normal." : "Sin terminación por error.")
+            ));
+            const citas = [];
+            (traza.citados_internos || []).forEach(function (fuente) {
+              if (fuente && fuente.documento_id) {
+                citas.push(fuente.documento_id + "#" + fuente.numero);
+              }
+            });
+            (traza.citados_externos || []).forEach(function (url) {
+              if (typeof url === "string") {
+                citas.push(url);
+              }
+            });
+            (juicio.fuentes || []).forEach(function (fuente) {
+              const texto = fuente && fuente.url ? fuente.url : fuente && fuente.documento_id ? fuente.documento_id + "#" + fuente.numero : "";
+              if (texto && citas.indexOf(texto) === -1) {
+                citas.push(texto);
+              }
+            });
+            panel.append(nucleo.crear("p", "meta", citas.length ? "Citas: " + citas.join(", ") : "Citas: ninguna registrada."));
+          }
+          if (juicio.revision && juicio.revision.estado === "revisada") {
+            panel.append(nucleo.crear(
+              "p",
+              "nota",
+              "Revisión asistida: correcta " + contratos.etiquetaJuicio(juicio.revision.respuesta_correcta) + ", cita " + contratos.etiquetaJuicio(juicio.revision.citacion_valida) + ", inventada " + contratos.etiquetaJuicio(juicio.revision.informacion_inventada) + ". " + (juicio.revision.observacion || "")
+            ));
+          } else if (typeof juicio.tiempo_s === "number") {
+            panel.append(nucleo.crear("p", "nota", "Revisión semántica pendiente. El juicio automático no verifica la fidelidad de una respuesta generada."));
+          }
+          if (datos.ejecucion_real === true && acciones && typeof acciones.verPipeline === "function" && (typeof juicio.tiempo_s === "number" || typeof juicio.respuesta === "string")) {
+            const casoMotor = {
+              id: caso.id,
+              pregunta: caso.pregunta,
+              empresa_id: datos.empresa_id,
+              basico: caso.basico,
+              crag: caso.crag
+            };
+            const ejecucion = contratos.ejecucionDeEvaluacion(casoMotor, sistema);
+            if (ejecucion) {
+              const ver = nucleo.crear("button", "boton-texto", "Ver pipeline");
+              ver.type = "button";
+              ver.setAttribute("aria-label", "Ver pipeline de " + (sistema === "crag" ? "Corrective RAG" : "RAG básico") + " para " + caso.id);
+              ver.addEventListener("click", function () {
+                acciones.verPipeline(ejecucion);
+              });
+              panel.append(ver);
+            }
+          }
+        });
+        if (caso.respuesta_esperada) {
+          panel.append(nucleo.crear("p", "nota", "Criterio esperado: " + caso.respuesta_esperada));
+        }
+        (caso.criterios_alucinacion || []).forEach(function (criterio) {
+          panel.append(nucleo.crear("p", "nota", "Alucinación: " + criterio));
+        });
+        (caso.referencias_oficiales || []).forEach(function (ref) {
+          if (!contratos.urlPublica(ref.url)) {
+            return;
+          }
+          const enlace = document.createElement("a");
+          enlace.href = ref.url;
+          enlace.textContent = ref.url;
+          enlace.rel = "noopener noreferrer";
+          enlace.target = "_blank";
+          panel.append(enlace);
+        });
+        boton.addEventListener("click", function () {
+          panel.hidden = !panel.hidden;
+          boton.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+        });
+        celda.append(boton, panel);
+        detalle.append(celda);
+        cuerpo.append(detalle);
+      });
+      tabla.append(cuerpo);
+      contenedorTabla.append(tabla);
+      comparativa.append(contenedorTabla);
+    }
+    async function cargarComparativa() {
+      const empresaId = estado.empresaId;
+      if (!contratos.empresaAdmitida(empresaId)) {
+        return;
+      }
+      pintarComparativa(null);
+      try {
+        const consulta = comparativaSeleccionada ? "&comparativa_id=" + encodeURIComponent(comparativaSeleccionada) : "";
+        const datos = await nucleo.solicitar("/api/evaluacion/comparativa?empresa_id=" + empresaId + consulta, {}, null);
+        if (datos && datos.empresa_id === empresaId) {
+          pintarComparativa(datos);
+        }
+      } catch (fallo) {
+        nucleo.limpiar(comparativa);
+        comparativa.append(nucleo.crear("p", "error", nucleo.mensajeError(fallo)));
+      }
+    }
     pintarContexto();
     pintar(resultado, estado.evaluaciones[estado.empresaId]);
+    cargarComparativa();
     return { render: function () {
       pintarContexto();
       pintar(resultado, estado.evaluaciones[estado.empresaId]);
       pintarGolden();
+      cargarComparativa();
     } };
   }
 

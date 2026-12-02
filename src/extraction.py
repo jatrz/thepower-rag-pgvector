@@ -32,7 +32,7 @@ MANIFIESTO_PREDETERMINADO = DIRECTORIO_CORPUS / "manifest.json"
 
 EMPRESAS = MappingProxyType(
     {
-        1: "Hornos Alba",
+        1: "EventHub",
         2: "Clínica Sonrisa",
         3: "Ruta Norte",
     }
