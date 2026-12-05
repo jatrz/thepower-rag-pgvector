@@ -770,3 +770,55 @@ def test_detalle_error_conserva_el_tipo_interno_sin_el_mensaje_del_proveedor() -
 
     assert _detalle_error(CragError("Gemini no pudo completar el nodo (ClientError).")) == "CragError (ClientError)."
     assert _detalle_error(RuntimeError("tvly-secreto-no-copiar")) == "RuntimeError"
+
+
+@pytest.mark.parametrize(
+    "consulta, generar_esperado, errores_esperados",
+    [
+        ("SOLO_INFORMACION_INTERNA", True, False),
+        (SIN_INFORMACION, False, False),
+        ("informacion sobre una entidad inventada XYZ987", True, True),
+    ],
+)
+def test_v32_reescritura_con_evidencia_interna(
+    consulta, generar_esperado, errores_esperados
+):
+    fragmentos = (
+        _fragmento(1, "eh-guia-marina", 1, "El acceso abre a las 17:30.", 0.8),
+        _fragmento(1, "eh-guia-marina", 2, "Texto irrelevante.", 0.2),
+    )
+
+    def evaluar(_contenido):
+        return {
+            "evaluaciones": [
+                {"documento_id": "eh-guia-marina", "numero": 1, "relevante": True},
+                {"documento_id": "eh-guia-marina", "numero": 2, "relevante": False},
+            ]
+        }
+
+    def generar(_contenido):
+        return {
+            "respuesta": "El acceso abre a las 17:30.",
+            "fuentes_internas": [
+                {"documento_id": "eh-guia-marina", "numero": 1}
+            ],
+            "fuentes_externas": [],
+        }
+
+    proveedor = _Proveedor(())
+    resultado, llamadas = _ejecutar(
+        fragmentos,
+        evaluar,
+        {"consulta": consulta},
+        generar,
+        proveedor,
+    )
+
+    assert proveedor.consultas == []
+    assert resultado.consulta_reescrita is None
+    assert resultado.busquedas_externas == 0
+    assert ("generar" in llamadas) == generar_esperado
+    assert bool(resultado.errores) == errores_esperados
+    assert resultado.abstencion == (not generar_esperado)
+    assert bool(resultado.fuentes_internas) == generar_esperado
+    assert resultado.ruta == "correctiva"

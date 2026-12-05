@@ -1,8 +1,107 @@
-# Enterprise RAG v3.1 — Reranking y evaluación de recuperación
+# Enterprise RAG v3.2 — Corrective RAG y evaluación comparativa
 
-Rama `feat/corrective-rag-reranking`. La entrega v3.0 permanece en `feat/corrective-rag`.
+## Actualización v3.2: validación correctiva
 
-Esta versión añade un nodo opcional de reranking local al Corrective RAG. No repite las 15 preguntas, no modifica el corpus ni el Golden Set y no consume Gemini ni Tavily.
+Golden Set: `2026-12-01.eventhub.4`.
+Empresa: EventHub. Top-K: 4. Reranking desactivado.
+
+La v3.2 combina cuatro ejecuciones nuevas (eh-01, eh-05, eh-06 y eh-09) y once resultados historicos del CRAG corregido.
+No constituye una reevaluacion integral de las 15 preguntas.
+
+## Resultados por categoria
+
+| Categoria | Sistema | Correctas sin error | Respondidas con fuente valida | Correctas con fuente | Abstenciones correctas | Errores fatales |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| interna | RAG basico | 3/6 | 6/6 (100.0 %) | 3/6 | 0/6 | 0 |
+| interna | CRAG original | 1/6 | 1/6 (16.7 %) | 1/6 | 0/6 | 5 |
+| interna | CRAG corregido historico | 2/6 | 3/6 (50.0 %) | 2/6 | 0/6 | 3 |
+| interna | CRAG v3.2 parcial | 3/6 | 6/6 (100.0 %) | 3/6 | 0/6 | 0 |
+| externa | RAG basico | 5/5 | 0/5 (0.0 %) | 0/5 | 5/5 | 0 |
+| externa | CRAG original | 3/5 | 2/5 (40.0 %) | 2/5 | 0/5 | 2 |
+| externa | CRAG corregido historico | 3/5 | 3/5 (60.0 %) | 3/5 | 0/5 | 1 |
+| externa | CRAG v3.2 parcial | 4/5 | 4/5 (80.0 %) | 4/5 | 0/5 | 0 |
+| ambigua | RAG basico | 2/4 | 2/4 (50.0 %) | 0/4 | 2/4 | 0 |
+| ambigua | CRAG original | 0/4 | 1/4 (25.0 %) | 0/4 | 0/4 | 3 |
+| ambigua | CRAG corregido historico | 3/4 | 1/4 (25.0 %) | 0/4 | 3/4 | 0 |
+| ambigua | CRAG v3.2 parcial | 3/4 | 1/4 (25.0 %) | 0/4 | 3/4 | 0 |
+| total | RAG basico | 10/15 | 8/15 (53.3 %) | 3/15 | 7/15 | 0 |
+| total | CRAG original | 4/15 | 4/15 (26.7 %) | 3/15 | 0/15 | 10 |
+| total | CRAG corregido historico | 8/15 | 7/15 (46.7 %) | 5/15 | 3/15 | 4 |
+| total | CRAG v3.2 parcial | 10/15 | 11/15 (73.3 %) | 7/15 | 3/15 | 0 |
+
+## Interpretacion
+
+- Una respuesta con fuente valida puede ser parcial o incorrecta. No equivale a un acierto.
+- Las abstenciones justificadas se separan de las terminaciones por error.
+- Los contratos del RAG basico y CRAG difieren en las preguntas externas.
+- Se mantienen los pendientes historicos de informacion inventada en eh-07 y eh-10.
+- La revision semantica es asistida, no independiente.
+- Las preguntas ambiguas no se han vuelto a ejecutar.
+
+## Cuatro ejecuciones nuevas
+
+| ID | Resultado | Fuentes internas | Fuentes externas | Gemini | Tavily | Tiempo (s) | Errores |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| eh-01 | Correcta | 3 | 0 | 3 | 0 | 52.644 | 0 |
+| eh-05 | Parcial | 2 | 0 | 3 | 0 | 41.908 | 0 |
+| eh-06 | Parcial | 1 | 0 | 3 | 0 | 45.432 | 0 |
+| eh-09 | Correcta | 0 | 4 | 3 | 1 | 43.588 | 0 |
+
+eh-05 no recupera la evidencia sobre la reemision del bono. eh-06 no recupera la evidencia sobre el cambio de fecha tras validar el torno.
+Ambas respuestas se califican como incompletas.
+
+Las tres consultas internas omiten la busqueda web. eh-09 responde con fuentes externas, incluida la pagina oficial de accesibilidad del Teatro Real.
+
+## Reproduccion
+
+```bash
+python scripts/comparar_v32.py
+```
+
+Este script no llama a Gemini, Tavily ni PostgreSQL.
+Las trazas nuevas se conservan en `trazas_validacion_v32.json`.
+
+
+### Mejoras implementadas
+
+- Validación léxica con sinónimos controlados.
+- Separación entre información interna y ambigüedad.
+- Recuperación ante reescrituras textuales inválidas
+  cuando existe evidencia interna.
+- Omisión de búsquedas web innecesarias.
+- Tres nuevas pruebas de regresión.
+
+### Validación automatizada
+
+37 pruebas superadas en dos ejecuciones:
+34 existentes y 3 nuevas, sin fallos.
+No se ha repetido la suite offline completa.
+
+### Evidencias
+
+- [Comparativa v3.2](evidencias/tabla_comparativa_v32.md)
+- [Resultados CSV](evidencias/resultados_individuales_v32.csv)
+- [Trazas reales](evidencias/trazas_validacion_v32.json)
+- [Script reproducible](scripts/comparar_v32.py)
+
+### Limitaciones
+
+La clasificación de consultas internas depende de Gemini.
+No constituye una garantía determinista de privacidad.
+Las otras once preguntas no se han vuelto a ejecutar.
+No se demuestra una mejora adicional en preguntas ambiguas.
+
+Las secciones siguientes conservan los resultados
+históricos de v3.0 y v3.1 y sus limitaciones originales.
+
+---
+
+
+Rama `feat/corrective-rag-reranking`.
+
+La versión anterior permanece disponible en la etiqueta `v3.1.0`. La entrega v3.0 permanece en `feat/corrective-rag`.
+
+La versión v3.1 añadió un nodo opcional de reranking local al Corrective RAG. No repite las 15 preguntas, no modifica el corpus ni el Golden Set y no consume Gemini ni Tavily.
 
 ## Objetivo
 
@@ -85,7 +184,7 @@ Decisión condicional de `evaluar_documentos`:
 
 - `directa`: todos los fragmentos recuperados están clasificados como relevantes y hay al menos uno. El grafo pasa a `generar`.
 - `correctiva`: hay algún fragmento irrelevante o la recuperación no cubre la pregunta. El grafo pasa a `reescribir_consulta` y después a `buscar_web`.
-- `error`: un fallo técnico, incluida una reescritura rechazada, termina en `END`. No es una abstención justificada.
+- `error`: un fallo técnico fatal termina en `END`. Desde v3.2, una reescritura textual rechazada puede permitir la generación con evidencia interna, sin búsqueda web.
 
 La ruta verde directa, la ámbar correctiva y la terminación discontinua roja de la interfaz corresponden a esas tres salidas. La interfaz resalta la ruta ejecutada, no todas las rutas posibles.
 
@@ -156,7 +255,7 @@ S9 y S10 no se modifican ni se reutilizan. Sus contenedores, volúmenes, bases y
 | Anterior | `rag-chatbot-db` | `rag_chatbot` | 5434 |
 | Esta entrega | `rag-corrective-db` | `rag_corrective` | 5435 |
 
-## Comparativa real
+## Comparativa real histórica de v3.0
 
 Las cifras salen de las evidencias publicadas y de los resultados ignorados por Git. No se han repetido llamadas para redactar este documento.
 
@@ -217,7 +316,7 @@ La suite offline ya ejecutada, sin repetirla en esta preparación, fue:
 
 Resultado registrado de v3.0: 360 pruebas superadas. La suite offline de v3.1, también sin `tests/test_security.py`, terminó con 367 pruebas superadas.
 
-## Limitaciones
+## Limitaciones históricas de v3.0 y v3.1
 
 - CRAG no obtiene más respuestas correctas que el RAG básico: 8/15 frente a 10/15.
 - Quedan cuatro terminaciones técnicas de reescritura.

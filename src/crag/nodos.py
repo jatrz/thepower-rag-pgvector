@@ -6,6 +6,7 @@ No abre la conexión administrativa ni envía fragmentos internos al proveedor w
 
 from __future__ import annotations
 
+
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
@@ -44,7 +45,13 @@ relevante debe ser booleano. No omitas, dupliques ni inventes fragmentos.
 _INSTRUCCIONES_REESCRIBIR = f"""
 {TAREA_REESCRIBIR}
 Reformula la pregunta para una búsqueda externa.
-Puedes usar sinónimos y variantes lingüísticas equivalentes, conservando la intención.
+Prioriza las palabras de la pregunta original.
+Elimina palabras interrogativas innecesarias y conserva las entidades y la intención.
+Evita introducir sinónimos innecesarios o términos especializados nuevos.
+No busques información privada, políticas internas ni datos de eventos simulados.
+Si la consulta trata exclusivamente de información interna, devuelve exactamente SOLO_INFORMACION_INTERNA en el campo consulta.
+Las políticas propias de EventHub y los protocolos simulados son información interna.
+Una pregunta sobre un recinto real o información pública externa puede buscarse aunque mencione EventHub.
 No inventes hechos, cifras, fechas, recintos, eventos, empresas ni entidades que no aparezcan en la pregunta.
 Puedes añadir términos genéricos de búsqueda, como condiciones, normativa u oficial.
 No resuelvas una ambigüedad eligiendo un contexto no mencionado.
@@ -232,6 +239,12 @@ def reescribir_consulta(state: EstadoCrag, deps: Dependencias) -> dict[str, obje
     except Exception as exc:
         return _fallo(state, "reescribir_consulta", exc, llamada=True)
     consulta = datos.get("consulta") if isinstance(datos, Mapping) else None
+    if isinstance(consulta, str) and consulta.strip() == "SOLO_INFORMACION_INTERNA":
+        return {
+            "consulta_reescrita": None,
+            "decision": "correctiva: consulta interna; web omitida",
+            "llamadas_gemini": state.get("llamadas_gemini", 0) + 1,
+        }
     if isinstance(consulta, str) and abstencion_de_reescritura(consulta):
         return {
             "abstencion_justificada": True,
@@ -241,12 +254,22 @@ def reescribir_consulta(state: EstadoCrag, deps: Dependencias) -> dict[str, obje
             "llamadas_gemini": state.get("llamadas_gemini", 0) + 1,
         }
     if not isinstance(consulta, str) or not reescritura_valida(state["pregunta"], consulta):
-        return _fallo(
+        cambio = _fallo(
             state,
             "reescribir_consulta",
             ValidacionCragError("La reescritura no es utilizable."),
             llamada=True,
         )
+        if isinstance(consulta, str) and state.get("relevantes"):
+            cambio.update({
+                "error_fatal": False,
+                "abstencion": False,
+                "respuesta": "",
+                "consulta_reescrita": None,
+                "ruta": "correctiva",
+                "decision": "correctiva: reescritura rechazada; evidencia interna",
+            })
+        return cambio
     return {
         "consulta_reescrita": consulta.strip(),
         "llamadas_gemini": state.get("llamadas_gemini", 0) + 1,

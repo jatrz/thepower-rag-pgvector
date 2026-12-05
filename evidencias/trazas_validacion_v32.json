@@ -1,0 +1,631 @@
+{
+  "eh-01": {
+    "empresa_id": 1,
+    "nombre_empresa": "EventHub",
+    "pregunta": "¿En qué plazo puede solicitarse la devolución de una entrada de EventHub, qué importe se descuenta y con cuánta antelación puede cambiarse la fecha?",
+    "consulta_reescrita": null,
+    "respuesta": "La devolución de una entrada puede solicitarse hasta 7 días naturales antes del evento, aplicándose una retención de 2 EUR por gastos de gestión. Por otro lado, es posible cambiar la fecha o el evento con una antelación mínima de 72 horas respecto al evento original.",
+    "ruta": "correctiva",
+    "decision": "correctiva: consulta interna; web omitida",
+    "abstencion": false,
+    "fragmentos": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 2,
+        "texto": "- Se puede solicitar la devolución de una entrada hasta 7 días naturales antes del evento.\n- La entrada debe estar sin usar y el pedido debe figurar como confirmado.\n- EventHub retiene una comisión de gestión de 2 EUR por entrada devuelta.\n- No se aceptan devoluciones el mismo día del evento ni después de que haya empezado.",
+        "similitud": 0.8460882397837511
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 5,
+        "texto": "- Se puede cambiar la fecha o el evento una sola vez, siempre que queden al menos 72 horas para el evento original.\n- El nuevo evento debe tener disponibilidad suficiente para la cantidad solicitada.\n- Si el nuevo evento cuesta más, el comprador abona la diferencia. ",
+        "similitud": 0.8128653168678284
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 9,
+        "texto": "- Las solicitudes se envían desde el correo asociado al pedido e incluyen el `id_pedido`.\n- EventHub responde en un máximo de 2 días hábiles.\n- Los plazos se cuentan en días naturales, salvo que se indique expresamente \"días hábiles\".\n- Las entradas agotadas no se reservan durante la tramitación de un cambio.\n- EventHub puede ",
+        "similitud": 0.7890228754864423
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 7,
+        "texto": "- Los reembolsos aprobados se emiten al mismo método de pago usado en la compra.\n- El plazo de abono es de 5 a 10 días hábiles desde la aprobación.\n- El importe reembolsable es el precio de la entrada menos la comisión de gestión, salvo cancelación del evento por parte del organizador.\n- Un pedido en estado `reembolsado` no ",
+        "similitud": 0.7872178554534912
+      }
+    ],
+    "relevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 2,
+        "texto": "- Se puede solicitar la devolución de una entrada hasta 7 días naturales antes del evento.\n- La entrada debe estar sin usar y el pedido debe figurar como confirmado.\n- EventHub retiene una comisión de gestión de 2 EUR por entrada devuelta.\n- No se aceptan devoluciones el mismo día del evento ni después de que haya empezado.",
+        "similitud": 0.8460882397837511
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 5,
+        "texto": "- Se puede cambiar la fecha o el evento una sola vez, siempre que queden al menos 72 horas para el evento original.\n- El nuevo evento debe tener disponibilidad suficiente para la cantidad solicitada.\n- Si el nuevo evento cuesta más, el comprador abona la diferencia. ",
+        "similitud": 0.8128653168678284
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 7,
+        "texto": "- Los reembolsos aprobados se emiten al mismo método de pago usado en la compra.\n- El plazo de abono es de 5 a 10 días hábiles desde la aprobación.\n- El importe reembolsable es el precio de la entrada menos la comisión de gestión, salvo cancelación del evento por parte del organizador.\n- Un pedido en estado `reembolsado` no ",
+        "similitud": 0.7872178554534912
+      }
+    ],
+    "irrelevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 9,
+        "texto": "- Las solicitudes se envían desde el correo asociado al pedido e incluyen el `id_pedido`.\n- EventHub responde en un máximo de 2 días hábiles.\n- Los plazos se cuentan en días naturales, salvo que se indique expresamente \"días hábiles\".\n- Las entradas agotadas no se reservan durante la tramitación de un cambio.\n- EventHub puede ",
+        "similitud": 0.7890228754864423
+      }
+    ],
+    "resultados_externos": [],
+    "fuentes_internas": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 2
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 5
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 7
+      }
+    ],
+    "fuentes_externas": [],
+    "nodos": [
+      {
+        "nombre": "recuperar",
+        "orden": 1,
+        "duracion_s": 2.307777033000093
+      },
+      {
+        "nombre": "evaluar_documentos",
+        "orden": 2,
+        "duracion_s": 19.261507617000007
+      },
+      {
+        "nombre": "reescribir_consulta",
+        "orden": 3,
+        "duracion_s": 15.345038686999942
+      },
+      {
+        "nombre": "buscar_web",
+        "orden": 4,
+        "duracion_s": 1.19430001177534e-05
+      },
+      {
+        "nombre": "generar",
+        "orden": 5,
+        "duracion_s": 15.677691773999868
+      }
+    ],
+    "llamadas_gemini": 3,
+    "busquedas_externas": 0,
+    "busqueda_externa": "no_ejecutada",
+    "proveedor_busqueda": "tavily",
+    "resultados_obtenidos": 0,
+    "resultados_aceptados": 0,
+    "informe_busqueda": null,
+    "errores": [],
+    "duracion_total_s": 52.64448784200022,
+    "reranking_solicitado": false,
+    "informe_reranking": null,
+    "tiempos_recuperacion": {
+      "validacion_contrato": 2.1531817189998037,
+      "embedding_pregunta": 0.148732968999866,
+      "recuperacion_postgresql": 0.005093910000141477
+    }
+  },
+  "eh-05": {
+    "empresa_id": 1,
+    "nombre_empresa": "EventHub",
+    "pregunta": "Si un pedido ya está reembolsado, ¿admite un segundo reembolso o la reemisión del bono simulado, y cuánto dura ese bono?",
+    "consulta_reescrita": null,
+    "respuesta": "Un pedido en estado reembolsado no admite un segundo reembolso sobre las mismas entradas. Respecto a la reemisión del bono simulado, el documento no especifica si es posible, pero indica que el bono caduca a los 180 días naturales desde su emisión.",
+    "ruta": "correctiva",
+    "decision": "correctiva: consulta interna; web omitida",
+    "abstencion": false,
+    "fragmentos": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-bonos",
+        "titulo": "Bonos simulados de EventHub",
+        "numero": 1,
+        "texto": "El bono simulado usa el prefijo EH-BONO seguido de ocho dígitos. Caduca a los 180 días naturales desde su emisión. No es dinero en efectivo y no se combina con otro bono en el mismo pedido.",
+        "similitud": 0.520212010151506
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 7,
+        "texto": "- Los reembolsos aprobados se emiten al mismo método de pago usado en la compra.\n- El plazo de abono es de 5 a 10 días hábiles desde la aprobación.\n- El importe reembolsable es el precio de la entrada menos la comisión de gestión, salvo cancelación del evento por parte del organizador.\n- Un pedido en estado `reembolsado` no ",
+        "similitud": 0.4290464520454407
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 8,
+        "texto": "- Un pedido en estado `reembolsado` no admite un segundo reembolso sobre las mismas entradas.",
+        "similitud": 0.42329326272010803
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 3,
+        "texto": "- Si EventHub o el organizador cancela el evento, el comprador puede elegir reembolso íntegro o un bono por el mismo importe.\n- Si el comprador cancela su asistencia con al menos 7 días de antelación, se aplica la política de devoluciones.\n- Una cancelación del comprador con menos de 7 días no da derecho a reembolso, salvo causa de fuerza ",
+        "similitud": 0.41852515935897827
+      }
+    ],
+    "relevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-bonos",
+        "titulo": "Bonos simulados de EventHub",
+        "numero": 1,
+        "texto": "El bono simulado usa el prefijo EH-BONO seguido de ocho dígitos. Caduca a los 180 días naturales desde su emisión. No es dinero en efectivo y no se combina con otro bono en el mismo pedido.",
+        "similitud": 0.520212010151506
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 8,
+        "texto": "- Un pedido en estado `reembolsado` no admite un segundo reembolso sobre las mismas entradas.",
+        "similitud": 0.42329326272010803
+      }
+    ],
+    "irrelevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 7,
+        "texto": "- Los reembolsos aprobados se emiten al mismo método de pago usado en la compra.\n- El plazo de abono es de 5 a 10 días hábiles desde la aprobación.\n- El importe reembolsable es el precio de la entrada menos la comisión de gestión, salvo cancelación del evento por parte del organizador.\n- Un pedido en estado `reembolsado` no ",
+        "similitud": 0.4290464520454407
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 3,
+        "texto": "- Si EventHub o el organizador cancela el evento, el comprador puede elegir reembolso íntegro o un bono por el mismo importe.\n- Si el comprador cancela su asistencia con al menos 7 días de antelación, se aplica la política de devoluciones.\n- Una cancelación del comprador con menos de 7 días no da derecho a reembolso, salvo causa de fuerza ",
+        "similitud": 0.41852515935897827
+      }
+    ],
+    "resultados_externos": [],
+    "fuentes_internas": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-politicas",
+        "titulo": "Políticas de EventHub",
+        "numero": 8
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-bonos",
+        "titulo": "Bonos simulados de EventHub",
+        "numero": 1
+      }
+    ],
+    "fuentes_externas": [],
+    "nodos": [
+      {
+        "nombre": "recuperar",
+        "orden": 1,
+        "duracion_s": 0.06184693800014429
+      },
+      {
+        "nombre": "evaluar_documentos",
+        "orden": 2,
+        "duracion_s": 13.711678750999909
+      },
+      {
+        "nombre": "reescribir_consulta",
+        "orden": 3,
+        "duracion_s": 13.91645011799983
+      },
+      {
+        "nombre": "buscar_web",
+        "orden": 4,
+        "duracion_s": 4.375000116851879e-06
+      },
+      {
+        "nombre": "generar",
+        "orden": 5,
+        "duracion_s": 14.20431145800012
+      }
+    ],
+    "llamadas_gemini": 3,
+    "busquedas_externas": 0,
+    "busqueda_externa": "no_ejecutada",
+    "proveedor_busqueda": "tavily",
+    "resultados_obtenidos": 0,
+    "resultados_aceptados": 0,
+    "informe_busqueda": null,
+    "errores": [],
+    "duracion_total_s": 41.90848046800011,
+    "reranking_solicitado": false,
+    "informe_reranking": null,
+    "tiempos_recuperacion": {
+      "validacion_contrato": 0.019109933999970963,
+      "embedding_pregunta": 0.036268398000174784,
+      "recuperacion_postgresql": 0.005450820000078238
+    }
+  },
+  "eh-06": {
+    "empresa_id": 1,
+    "nombre_empresa": "EventHub",
+    "pregunta": "¿A qué hora abren las puertas del festival simulado Jazz del Atardecer y qué ocurre con un cambio de fecha cuando el torno EH-TORNO valida la entrada?",
+    "consulta_reescrita": null,
+    "respuesta": "Las puertas del festival Jazz del Atardecer abren a las 19:40. Respecto al cambio de fecha cuando el torno EH-TORNO valida la entrada, no tengo esa información.",
+    "ruta": "correctiva",
+    "decision": "correctiva: consulta interna; web omitida",
+    "abstencion": false,
+    "fragmentos": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-jazz-atardecer",
+        "titulo": "Condiciones del festival simulado Jazz del Atardecer",
+        "numero": 2,
+        "texto": "Las puertas simuladas abren a las 19:40 y el programa termina a las 23:10. El público permanece sentado. No se permite fotografía con flash.",
+        "similitud": 0.7759150862693787
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-jazz-atardecer",
+        "titulo": "Condiciones del festival simulado Jazz del Atardecer",
+        "numero": 4,
+        "texto": "El festival simulado admite todos los públicos. No publica un ganador, una clasificación ni una previsión meteorológica.",
+        "similitud": 0.6657450199127197
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-guia-marina",
+        "titulo": "Guía del recinto simulado Marina EventHub",
+        "numero": 3,
+        "texto": "Para EVT-001 la apertura de la puerta norte simulada MAR-N es a las 17:30. El cierre de acceso es a las 23:40. Después de esa hora no se admite el ingreso, aunque la entrada estuviera comprada.",
+        "similitud": 0.6191486943275526
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-electro-beach",
+        "titulo": "Condiciones simuladas de Electro Beach Festival",
+        "numero": 3,
+        "texto": "El escenario simulado funciona de 17:00 a 02:30. La reentrada no está permitida después de las 22:00. Salir después de esa hora cierra el acceso aunque la pulsera siga siendo válida.",
+        "similitud": 0.5950383543968201
+      }
+    ],
+    "relevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-jazz-atardecer",
+        "titulo": "Condiciones del festival simulado Jazz del Atardecer",
+        "numero": 2,
+        "texto": "Las puertas simuladas abren a las 19:40 y el programa termina a las 23:10. El público permanece sentado. No se permite fotografía con flash.",
+        "similitud": 0.7759150862693787
+      }
+    ],
+    "irrelevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-jazz-atardecer",
+        "titulo": "Condiciones del festival simulado Jazz del Atardecer",
+        "numero": 4,
+        "texto": "El festival simulado admite todos los públicos. No publica un ganador, una clasificación ni una previsión meteorológica.",
+        "similitud": 0.6657450199127197
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-guia-marina",
+        "titulo": "Guía del recinto simulado Marina EventHub",
+        "numero": 3,
+        "texto": "Para EVT-001 la apertura de la puerta norte simulada MAR-N es a las 17:30. El cierre de acceso es a las 23:40. Después de esa hora no se admite el ingreso, aunque la entrada estuviera comprada.",
+        "similitud": 0.6191486943275526
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-electro-beach",
+        "titulo": "Condiciones simuladas de Electro Beach Festival",
+        "numero": 3,
+        "texto": "El escenario simulado funciona de 17:00 a 02:30. La reentrada no está permitida después de las 22:00. Salir después de esa hora cierra el acceso aunque la pulsera siga siendo válida.",
+        "similitud": 0.5950383543968201
+      }
+    ],
+    "resultados_externos": [],
+    "fuentes_internas": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-festival-jazz-atardecer",
+        "titulo": "Condiciones del festival simulado Jazz del Atardecer",
+        "numero": 2
+      }
+    ],
+    "fuentes_externas": [],
+    "nodos": [
+      {
+        "nombre": "recuperar",
+        "orden": 1,
+        "duracion_s": 0.05809160900025745
+      },
+      {
+        "nombre": "evaluar_documentos",
+        "orden": 2,
+        "duracion_s": 14.839115670999945
+      },
+      {
+        "nombre": "reescribir_consulta",
+        "orden": 3,
+        "duracion_s": 14.78107585800035
+      },
+      {
+        "nombre": "buscar_web",
+        "orden": 4,
+        "duracion_s": 2.5830004233284853e-06
+      },
+      {
+        "nombre": "generar",
+        "orden": 5,
+        "duracion_s": 15.740437337000003
+      }
+    ],
+    "llamadas_gemini": 3,
+    "busquedas_externas": 0,
+    "busqueda_externa": "no_ejecutada",
+    "proveedor_busqueda": "tavily",
+    "resultados_obtenidos": 0,
+    "resultados_aceptados": 0,
+    "informe_busqueda": null,
+    "errores": [],
+    "duracion_total_s": 45.43186734999972,
+    "reranking_solicitado": false,
+    "informe_reranking": null,
+    "tiempos_recuperacion": {
+      "validacion_contrato": 0.01780616399992141,
+      "embedding_pregunta": 0.033357814000282815,
+      "recuperacion_postgresql": 0.006228288999864162
+    }
+  },
+  "eh-09": {
+    "empresa_id": 1,
+    "nombre_empresa": "EventHub",
+    "pregunta": "¿Qué acceso accesible para personas con movilidad reducida declara el Teatro Real de Madrid en su información oficial?",
+    "consulta_reescrita": "acceso accesible personas movilidad reducida Teatro Real Madrid información oficial",
+    "respuesta": "El Teatro Real de Madrid dispone de una rampa de acceso por la puerta de Felipe V y una entrada a nivel por la puerta de Carlos III para personas usuarias de silla de ruedas. Además, cuenta con ascensores para los itinerarios verticales y plataformas elevadoras para acceder a la sala.",
+    "ruta": "correctiva",
+    "decision": "correctiva: hay fragmentos irrelevantes o la cobertura no es completa",
+    "abstencion": false,
+    "fragmentos": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-acceso-nominativo",
+        "titulo": "Acceso nominativo simulado",
+        "numero": 3,
+        "texto": "El protocolo no indica lineas de transporte, aforos oficiales ni articulos de la normativa de consumo. Tampoco autoriza el ingreso en un recinto real.",
+        "similitud": 0.42698490619659424
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 13,
+        "texto": "Identificador EVT-012. Nombre: Clásicos en el Auditorio. Ciudad: Madrid. Categoría del catálogo: concierto. Fecha: 2026-07-18. Precio: 40.0. Disponibilidad: 70.",
+        "similitud": 0.33129374180119475
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 10,
+        "texto": "Identificador EVT-009. Nombre: Noche Indie en Malasaña. Ciudad: Madrid. Categoría del catálogo: concierto. Fecha: 2026-06-12. Precio: 30.0. Disponibilidad: 160.",
+        "similitud": 0.32952871918678284
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 8,
+        "texto": "Identificador EVT-007. Nombre: Maratón Nocturna del Puerto. Ciudad: Barcelona. Categoría del catálogo: deporte. Fecha: 2026-11-07. Precio: 18.0. Disponibilidad: 140.",
+        "similitud": 0.32230162620544434
+      }
+    ],
+    "relevantes": [],
+    "irrelevantes": [
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-acceso-nominativo",
+        "titulo": "Acceso nominativo simulado",
+        "numero": 3,
+        "texto": "El protocolo no indica lineas de transporte, aforos oficiales ni articulos de la normativa de consumo. Tampoco autoriza el ingreso en un recinto real.",
+        "similitud": 0.42698490619659424
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 13,
+        "texto": "Identificador EVT-012. Nombre: Clásicos en el Auditorio. Ciudad: Madrid. Categoría del catálogo: concierto. Fecha: 2026-07-18. Precio: 40.0. Disponibilidad: 70.",
+        "similitud": 0.33129374180119475
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 10,
+        "texto": "Identificador EVT-009. Nombre: Noche Indie en Malasaña. Ciudad: Madrid. Categoría del catálogo: concierto. Fecha: 2026-06-12. Precio: 30.0. Disponibilidad: 160.",
+        "similitud": 0.32952871918678284
+      },
+      {
+        "empresa_id": 1,
+        "documento_id": "eh-catalogo",
+        "titulo": "Catálogo de eventos EventHub",
+        "numero": 8,
+        "texto": "Identificador EVT-007. Nombre: Maratón Nocturna del Puerto. Ciudad: Barcelona. Categoría del catálogo: deporte. Fecha: 2026-11-07. Precio: 18.0. Disponibilidad: 140.",
+        "similitud": 0.32230162620544434
+      }
+    ],
+    "resultados_externos": [
+      {
+        "titulo": "Teatro Real, Madrid: Entradas y Programación 2026 | Taquilla.com",
+        "url": "https://www.taquilla.com/madrid/teatro-real-madrid",
+        "extracto": "Respecto a la accesibilidad, el Teatro Real está completamente equipado. Las personas usuarias de silla de ruedas disponen de una rampa de acceso al Teatro Real por la puerta de Felipe V, y una entrada a nivel por la puerta de Carlos III, además de ascensores para los itinerarios verticales y plataformas elevadoras para entrar en la sala. plano distribución de butacas El aforo del Teatro Real se distribuye en 5 niveles:",
+        "contenido": "Respecto a la accesibilidad, el Teatro Real está completamente equipado. Las personas usuarias de silla de ruedas disponen de una rampa de acceso al Teatro Real por la puerta de Felipe V, y una entrada a nivel por la puerta de Carlos III, además de ascensores para los itinerarios verticales y plataformas elevadoras para entrar en la sala. plano distribución de butacas El aforo del Teatro Real se distribuye en 5 niveles:",
+        "puntuacion": 0.7411123
+      },
+      {
+        "titulo": "Teatro Real, Madrid: Entradas y Programación 2026 | Taquilla.com",
+        "url": "https://www.taquilla.com/madrid/teatro-real-madrid?t10id=1455",
+        "extracto": "Respecto a la accesibilidad, el Teatro Real está completamente equipado. Las personas usuarias de silla de ruedas disponen de una rampa de acceso al Teatro Real por la puerta de Felipe V, y una entrada a nivel por la puerta de Carlos III, además de ascensores para los itinerarios verticales y plataformas elevadoras para entrar en la sala. plano distribución de butacas El aforo del Teatro Real se distribuye en 5 niveles:",
+        "contenido": "Respecto a la accesibilidad, el Teatro Real está completamente equipado. Las personas usuarias de silla de ruedas disponen de una rampa de acceso al Teatro Real por la puerta de Felipe V, y una entrada a nivel por la puerta de Carlos III, además de ascensores para los itinerarios verticales y plataformas elevadoras para entrar en la sala. plano distribución de butacas El aforo del Teatro Real se distribuye en 5 niveles:",
+        "puntuacion": 0.7411123
+      },
+      {
+        "titulo": "Accesibility | Teatro Real",
+        "url": "https://www.teatroreal.es/en/accesibility",
+        "extracto": "1. Coverage for the entire seating area 2. Individual hearing aids can be provided if necessary 3. Free of charge 4. For more information, personalised customer service and to ask for hearing aids, please ask at the Box Office or call 902 24 48 48 In addition, wheelchair users have an access ramp through the Felipe V entrance, and a street-level door at the Carlos III entrance, as well as lifts and raising platforms to allow access from the foyer into the theatre itself. [...] 1. There is specially adapted seating on every floor in the Theatre 2. It is also possible to reserve seating for accompanying theatre-goers next to the seats for wheelchair users 3. Tickets can be booked through Internet, the Box Office or by calling 902 24 48 48 ## Are you an Amigo del Teatro Real yet? Live the Teatro Real experience beyond its wonderful productions and you will contribute to elevating our institutional project. [...] Eng Español English Cuenta de usuario Search Schedule Tickets # Accesibility As part of the theatre's efforts to improve accessibility, the Teatro Real has become one of the most accessible in Spain. The theatre is located in an historic building that, thanks to FIAPAS, Caja M",
+        "contenido": "1. Coverage for the entire seating area 2. Individual hearing aids can be provided if necessary 3. Free of charge 4. For more information, personalised customer service and to ask for hearing aids, please ask at the Box Office or call 902 24 48 48 In addition, wheelchair users have an access ramp through the Felipe V entrance, and a street-level door at the Carlos III entrance, as well as lifts and raising platforms to allow access from the foyer into the theatre itself. [...] 1. There is specially adapted seating on every floor in the Theatre 2. It is also possible to reserve seating for accompanying theatre-goers next to the seats for wheelchair users 3. Tickets can be booked through Internet, the Box Office or by calling 902 24 48 48 ## Are you an Amigo del Teatro Real yet? Live the Teatro Real experience beyond its wonderful productions and you will contribute to elevating our institutional project. [...] Eng Español English Cuenta de usuario Search Schedule Tickets # Accesibility As part of the theatre's efforts to improve accessibility, the Teatro Real has become one of the most accessible in Spain. The theatre is located in an historic building that, thanks to FIAPAS, Caja M",
+        "puntuacion": 0.73335636
+      },
+      {
+        "titulo": "El Edificio del Teatro Real de Madrid | Teatro Real",
+        "url": "http://www.teatroreal.es/es/edificio",
+        "extracto": "Estas incidencias se encuentran detalladas en el plano de calidades, así como en las entradas. Una vez retiradas estas, se entenderá que el interesado posee información suficiente sobre la calidad de las mismas. Existen facilidades de acceso para minusválidos y un total de seis localidades por espectáculo habilitadas para espectadores en silla de ruedas. Estos espectadores deberán acceder al Teatro por las puertas situadas en las calles Felipe V y Carlos III.",
+        "contenido": "Estas incidencias se encuentran detalladas en el plano de calidades, así como en las entradas. Una vez retiradas estas, se entenderá que el interesado posee información suficiente sobre la calidad de las mismas. Existen facilidades de acceso para minusválidos y un total de seis localidades por espectáculo habilitadas para espectadores en silla de ruedas. Estos espectadores deberán acceder al Teatro por las puertas situadas en las calles Felipe V y Carlos III.",
+        "puntuacion": 0.70344764
+      },
+      {
+        "titulo": "Accesibilidad al Teatro| Teatro Real",
+        "url": "https://www.teatroreal.es/es/accesibilidad",
+        "extracto": "1. Cobertura total del aforo 2. Posibilidad de receptores individuales para las prótesis que lo necesiten 3. Servicio gratuito 4. Más información, atención personalizada y préstamo de receptores en Taquillas y en 900 24 48 48 Adicionalmente, las personas usuarias de silla de ruedasdisponen de una rampa de acceso por la puerta de Felipe V y entrada a nivel por la puerta de Carlos III, ascensores para los itinerarios verticales y plataformas elevadoras para entrar en la sala. [...] 1. Butacas adaptadas en todas las plantas del Teatro 2. Posibilidad de adquirir una localidad de acompañante junto a la del usuario de silla de ruedas 3. Adquisición de entradas en Taquillas y en 900 24 48 48 Un teatro accesible [...] # Accesibilidad El Teatro Real, en su afán por mejorar su accesibilidad, se ha convertido en el primer teatro de ópera de España, ubicado en un edificio histórico protegido que, gracias a FIAPAS, la Fundación Especial Caja Madrid y a la tecnología de bucles magnéticos, permite a las personas con problemas auditivos que lleven audífonos y/o implantes escuchar la música con mayor calidad y, en general, mejorar la recepción del sonido.",
+        "contenido": "1. Cobertura total del aforo 2. Posibilidad de receptores individuales para las prótesis que lo necesiten 3. Servicio gratuito 4. Más información, atención personalizada y préstamo de receptores en Taquillas y en 900 24 48 48 Adicionalmente, las personas usuarias de silla de ruedasdisponen de una rampa de acceso por la puerta de Felipe V y entrada a nivel por la puerta de Carlos III, ascensores para los itinerarios verticales y plataformas elevadoras para entrar en la sala. [...] 1. Butacas adaptadas en todas las plantas del Teatro 2. Posibilidad de adquirir una localidad de acompañante junto a la del usuario de silla de ruedas 3. Adquisición de entradas en Taquillas y en 900 24 48 48 Un teatro accesible [...] # Accesibilidad El Teatro Real, en su afán por mejorar su accesibilidad, se ha convertido en el primer teatro de ópera de España, ubicado en un edificio histórico protegido que, gracias a FIAPAS, la Fundación Especial Caja Madrid y a la tecnología de bucles magnéticos, permite a las personas con problemas auditivos que lleven audífonos y/o implantes escuchar la música con mayor calidad y, en general, mejorar la recepción del sonido.",
+        "puntuacion": 0.702428
+      }
+    ],
+    "fuentes_internas": [],
+    "fuentes_externas": [
+      {
+        "titulo": "Teatro Real, Madrid: Entradas y Programación 2026 | Taquilla.com",
+        "url": "https://www.taquilla.com/madrid/teatro-real-madrid"
+      },
+      {
+        "titulo": "Accesibility | Teatro Real",
+        "url": "https://www.teatroreal.es/en/accesibility"
+      },
+      {
+        "titulo": "El Edificio del Teatro Real de Madrid | Teatro Real",
+        "url": "http://www.teatroreal.es/es/edificio"
+      },
+      {
+        "titulo": "Accesibilidad al Teatro| Teatro Real",
+        "url": "https://www.teatroreal.es/es/accesibilidad"
+      }
+    ],
+    "nodos": [
+      {
+        "nombre": "recuperar",
+        "orden": 1,
+        "duracion_s": 0.07646462200000315
+      },
+      {
+        "nombre": "evaluar_documentos",
+        "orden": 2,
+        "duracion_s": 14.449760332999631
+      },
+      {
+        "nombre": "reescribir_consulta",
+        "orden": 3,
+        "duracion_s": 13.717328474999704
+      },
+      {
+        "nombre": "buscar_web",
+        "orden": 4,
+        "duracion_s": 0.888454842000101
+      },
+      {
+        "nombre": "generar",
+        "orden": 5,
+        "duracion_s": 14.438325670000268
+      }
+    ],
+    "llamadas_gemini": 3,
+    "busquedas_externas": 1,
+    "busqueda_externa": "disponible",
+    "proveedor_busqueda": "tavily",
+    "resultados_obtenidos": 5,
+    "resultados_aceptados": 5,
+    "informe_busqueda": {
+      "proveedor": "tavily",
+      "estado": "disponible",
+      "obtenidos": 5,
+      "aceptados": 5,
+      "descartados": 0,
+      "resultados": [
+        {
+          "titulo": "Teatro Real, Madrid: Entradas y Programación 2026 | Taquilla.com",
+          "url": "https://www.taquilla.com/madrid/teatro-real-madrid",
+          "puntuacion": 0.7411123
+        },
+        {
+          "titulo": "Teatro Real, Madrid: Entradas y Programación 2026 | Taquilla.com",
+          "url": "https://www.taquilla.com/madrid/teatro-real-madrid?t10id=1455",
+          "puntuacion": 0.7411123
+        },
+        {
+          "titulo": "Accesibility | Teatro Real",
+          "url": "https://www.teatroreal.es/en/accesibility",
+          "puntuacion": 0.73335636
+        },
+        {
+          "titulo": "El Edificio del Teatro Real de Madrid | Teatro Real",
+          "url": "http://www.teatroreal.es/es/edificio",
+          "puntuacion": 0.70344764
+        },
+        {
+          "titulo": "Accesibilidad al Teatro| Teatro Real",
+          "url": "https://www.teatroreal.es/es/accesibilidad",
+          "puntuacion": 0.702428
+        }
+      ],
+      "duracion_s": 0.887902418000067
+    },
+    "errores": [],
+    "duracion_total_s": 43.58761400499998,
+    "reranking_solicitado": false,
+    "informe_reranking": null,
+    "tiempos_recuperacion": {
+      "validacion_contrato": 0.0252741919998698,
+      "embedding_pregunta": 0.039506837999851996,
+      "recuperacion_postgresql": 0.009315887999946426
+    }
+  }
+}

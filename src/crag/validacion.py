@@ -82,6 +82,13 @@ _SINONIMOS = {
     "linea": frozenset({"lineas", "linea"}),
     "plano": frozenset({"mapa", "plano"}),
     "oficial": frozenset({"vigente", "oficial"}),
+    "accesible": frozenset({"accesibilidad", "accesible"}),
+    "accesibilidad": frozenset({"accesible", "accesibilidad"}),
+    "antelacion": frozenset({"plazo", "anticipacion", "antelacion"}),
+    "dura": frozenset({"duracion", "vigencia", "dura"}),
+    "reemision": frozenset({"reemitir", "reemision"}),
+    "descuenta": frozenset({"descuento", "descuenta"}),
+
 }
 
 
